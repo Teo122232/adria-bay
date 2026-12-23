@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071c29">
+  <meta name="description" content="ADRIA BAY – ein spielbarer 3D-Küstenwelt-Prototyp im Browser.">
+  <title>ADRIA BAY — Coastal Drive</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="game-shell">
+    <div id="game-root" aria-label="ADRIA BAY 3D-Spielwelt"></div>
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div>
+          <div class="brand-name">ADRIA BAY</div>
+          <div class="brand-sub">DALMATIAN COAST • OPEN WORLD</div>
+        </div>
+      </div>
+      <div class="live-pill"><span></span> BROWSER PROTOTYPE</div>
+    </div>
+
+    <section class="speed-card" aria-live="polite">
+      <div class="speed-label">GESCHWINDIGKEIT</div>
+      <div class="speed-line"><strong id="speed">0</strong><span>KM/H</span></div>
+      <div class="gear-label" id="gear">PARK</div>
+    </section>
+
+    <section class="location-card">
+      <div class="location-kicker">DU BIST IN</div>
+      <div class="location-name" id="location">VODICE COAST</div>
+      <div class="location-caption">KROATISCHE ADRIA</div>
+    </section>
+
+    <section class="help-card" id="help-card">
+      <button class="close-help" id="close-help" aria-label="Hinweise schließen">×</button>
+      <div class="help-title">DEINE ERSTE FAHRT</div>
+      <div class="key-row"><kbd>W</kbd><span>Beschleunigen</span><kbd>S</kbd><span>Bremsen / rückwärts</span></div>
+      <div class="key-row"><kbd>A</kbd><kbd>D</kbd><span>Lenken</span><kbd>SPACE</kbd><span>Handbremse</span></div>
+      <div class="key-row"><kbd>C</kbd><span>Kamera wechseln</span><kbd>R</kbd><span>Zurücksetzen</span></div>
+      <div class="help-foot">Tipp: Fahre die Küstenstraße entlang und erkunde den Hafen.</div>
+    </section>
+
+    <div class="bottom-left">
+      <div class="status-dot"></div>
+      <span>WORLD STREAMING</span>
+      <span class="separator">/</span>
+      <span id="fps">60 FPS</span>
+    </div>
+    <div class="bottom-right">
+      <canvas id="minimap" width="144" height="144" aria-label="Kleine Kartenübersicht"></canvas>
+      <div class="map-label">ADRIA BAY</div>
+    </div>
+
+    <div class="touch-controls" aria-label="Touch-Steuerung">
+      <div class="touch-steer">
+        <button data-key="a" aria-label="Links lenken">◀</button>
+        <button data-key="d" aria-label="Rechts lenken">▶</button>
+      </div>
+      <div class="touch-drive">
+        <button data-key="w" aria-label="Gas geben">▲</button>
+        <button data-key="s" aria-label="Bremsen">▼</button>
+      </div>
+    </div>
+    <div id="loading" class="loading-screen">
+      <div class="loading-logo">ADRIA BAY</div>
+      <div class="loading-track"><div></div></div>
+      <div class="loading-text">KÜSTE WIRD GELADEN</div>
+    </div>
+    <div id="error" class="error-screen hidden">
+      <strong>3D konnte nicht gestartet werden.</strong>
+      <span id="error-message">Bitte lade die Seite neu oder verwende einen Browser mit WebGL-Unterstützung.</span>
+    </div>
+  </main>
+  <script type="module" src="./src/game.js"></script>
+</body>
+</html>
