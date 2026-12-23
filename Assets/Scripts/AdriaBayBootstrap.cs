@@ -111,7 +111,8 @@ public class AdriaBayBootstrap : MonoBehaviour
         Vector2[] uv = new Vector2[vertices.Length];
         int[] triangles = new int[segments * 3 + segments * (rings - 1) * 6];
 
-        vertices[0] = new Vector3(0f, isMainland ? 8f : 5f, 0f);
+        vertices[0] = new Vector3(0f,
+            SampleIslandHeight(0f, 0f, radiusX, radiusZ, seed, isMainland), 0f);
         uv[0] = new Vector2(0.5f, 0.5f);
 
         for (int ring = 1; ring <= rings; ring++)
@@ -391,7 +392,7 @@ public class AdriaBayBootstrap : MonoBehaviour
         }
 
         CreateGroundPad("Old Town Main Square", new Vector3(0f, 0f, 48f),
-            new Vector3(54f, 0.5f, 42f), promenadeMat, 0.7f);
+            new Vector3(54f, 0.5f, 42f), promenadeMat, 0.08f);
         CreateBuilding("Old Town Bell Tower", -8f, 86f, 13f, 13f, 28f, true, false);
     }
 
@@ -519,7 +520,8 @@ public class AdriaBayBootstrap : MonoBehaviour
         GameObject pad = GameObject.CreatePrimitive(PrimitiveType.Cube);
         pad.name = padName;
         pad.transform.SetParent(transform, true);
-        pad.transform.position = new Vector3(center.x, ground + heightOffset, center.z);
+        pad.transform.position = new Vector3(center.x,
+            ground + size.y * 0.5f + heightOffset, center.z);
         pad.transform.localScale = size;
         pad.GetComponent<Renderer>().sharedMaterial = material;
     }
@@ -531,7 +533,7 @@ public class AdriaBayBootstrap : MonoBehaviour
         CreatePier("Outer Marina Pier", 225f, -285f, 12f, 74f);
 
         CreateGroundPad("Marina Boardwalk", new Vector3(175f, 0f, -268f),
-            new Vector3(120f, 1f, 20f), woodMat, 1.45f);
+            new Vector3(120f, 1f, 20f), woodMat, 0.08f);
     }
 
     private void CreatePier(string pierName, float x, float startZ,
