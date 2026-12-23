@@ -506,7 +506,115 @@ makeFishingBoat(205, 8, 0.1);
 makeFishingBoat(91, -170, -0.2);
 makeFishingBoat(115, -174, 0.15);
 
-// Player car: lightweight placeholder geometry, with simple arcade driving physics.
+// ARCHITECTURE DETAIL PASS: Fassaden, Fensterläden, Balkone und Hauseingänge.
+function addArchitectureDetails() {
+  const buildings = scene.children.filter(object =>
+    object.isGroup &&
+    /House|Home|Village|Apartment|Hotel|Villa|Tower/.test(object.name)
+  );
+
+  for (const building of buildings) {
+    const walls = building.children.find(child => child.isMesh && child.name.endsWith(' walls'));
+    if (!walls) continue;
+    const width = walls.scale.x;
+    const depth = walls.scale.z;
+    const height = walls.scale.y;
+    const frontZ = depth / 2 + 0.16;
+    const isStone = /House|Home|Village|Tower/.test(building.name);
+
+    // Dark timber entrance with a stone threshold and small handle.
+    const doorWidth = Math.min(1.55, width * 0.19);
+    addBox(building, building.name + ' timber entrance', -width * 0.22, 1.15, frontZ,
+      doorWidth, 2.3, 0.12, materials.wood, false);
+    addBox(building, building.name + ' door lintel', -width * 0.22, 2.38, frontZ + 0.02,
+      doorWidth + 0.35, 0.18, 0.2, materials.roadEdge, false);
+    const handle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), materials.chrome);
+    handle.position.set(-width * 0.22 + doorWidth * 0.34, 1.15, frontZ + 0.1);
+    building.add(handle);
+
+    const windows = building.children.filter(child => child.isMesh && child.name.endsWith(' window'));
+    for (const windowMesh of windows) {
+      const wx = windowMesh.position.x;
+      const wy = windowMesh.position.y;
+      const ww = windowMesh.scale.x;
+      const wh = windowMesh.scale.y;
+      const z = frontZ + 0.015;
+
+      // Fine pale stone trim around the glazing.
+      addBox(building, building.name + ' window lintel', wx, wy + wh / 2 + 0.12, z,
+        ww + 0.38, 0.16, 0.18, materials.roadEdge, false);
+      addBox(building, building.name + ' window sill', wx, wy - wh / 2 - 0.1, z,
+        ww + 0.42, 0.18, 0.2, materials.roadEdge, false);
+
+      if (isStone) {
+        const shutter = mat(0x53634b, 0.88);
+        addBox(building, building.name + ' left wooden shutter', wx - ww * 0.72, wy, z + 0.025,
+          0.34, wh * 0.96, 0.12, shutter, false);
+        addBox(building, building.name + ' right wooden shutter', wx + ww * 0.72, wy, z + 0.025,
+          0.34, wh * 0.96, 0.12, shutter, false);
+      }
+
+      // Slim balcony slabs and railings on selected upper-floor windows.
+      if (wy > 3.2 && (Math.round(wx * 10) % 2 === 0)) {
+        addBox(building, building.name + ' balcony slab', wx, wy - wh * 0.72, z + 0.62,
+          ww + 1.1, 0.18, 1.25, materials.roadEdge, false);
+        addBox(building, building.name + ' balcony handrail', wx, wy - wh * 0.12, z + 1.16,
+          ww + 1.05, 0.1, 0.1, materials.carDark, false);
+        for (let post = -2; post <= 2; post++) {
+          const px = wx + post * (ww + 0.8) / 4;
+          addBox(building, building.name + ' balcony baluster', px, wy - wh * 0.43, z + 1.16,
+            0.07, 0.58, 0.07, materials.carDark, false);
+        }
+      }
+    }
+  }
+}
+addArchitectureDetails();
+
+// Promenade life: stone sea wall, benches, planters and marina bollards.
+function makePromenadeFurniture(x, z, heading = 0) {
+  const group = new THREE.Group();
+  group.position.set(x, groundY(x, z) + 0.75, z);
+  group.rotation.y = heading;
+  scene.add(group);
+
+  addBox(group, 'Promenade bench seat', 0, 0.62, 0, 2.5, 0.16, 0.72, materials.wood, false);
+  addBox(group, 'Promenade bench back', 0, 1.12, -0.29, 2.5, 0.78, 0.14, materials.wood, false);
+  for (const side of [-0.88, 0.88]) {
+    addBox(group, 'Bench leg', side, 0.3, 0, 0.14, 0.6, 0.58, materials.carDark, false);
+  }
+}
+[[-174,-91,0.15],[-143,-111,0.12],[-112,-119,0.05],[-80,-116,-0.08],[-48,-111,-0.1]].forEach(p => makePromenadeFurniture(p[0],p[1],p[2]));
+
+function makeStonePlanter(x, z, radius = 1.15) {
+  const y = groundY(x,z) + 0.35;
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.82, 0.7, 10), materials.roadEdge);
+  pot.position.set(x,y,z);
+  pot.castShadow = true;
+  scene.add(pot);
+  const shrub = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.78, 10, 8), materials.pine);
+  shrub.position.set(x,y + 0.65,z);
+  shrub.scale.y = 0.75;
+  shrub.castShadow = true;
+  scene.add(shrub);
+}
+[[-188,-82],[-153,-105],[-119,-115],[-88,-111],[-55,-106],[34,-111],[64,-132],[147,-119]].forEach(p=>makeStonePlanter(p[0],p[1]));
+
+function makeMarinaBollard(x,z) {
+  const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.24,0.75,10),materials.carDark);
+  bollard.position.set(x,1.05,z);
+  bollard.castShadow = true;
+  scene.add(bollard);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.12,10),materials.chrome);
+  cap.position.set(x,1.45,z);
+  scene.add(cap);
+}
+for (const x of [70,84,98,112,126,140]) {
+  makeMarinaBollard(x,-171);
+  makeMarinaBollard(x,-105);
+}
+
+//// Player car: lightweight placeholder geometry, with simple arcade driving physics.
 const car = new THREE.Group();
 car.name = 'Player Blue Sport Coupe';
 scene.add(car);
