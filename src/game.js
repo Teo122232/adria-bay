@@ -415,6 +415,97 @@ const lantern = addBox(lighthouse, 'Lighthouse Lantern', 0, 13.8, 0, 4.2, 2.6, 4
 const cap = new THREE.Mesh(new THREE.ConeGeometry(3.1, 2.4, 8), materials.roof);
 cap.position.y = 16.3; lighthouse.add(cap);
 
+
+// ADRIA BAY WORLD PASS: mehr bebaute Küste und erkennbare dalmatinische Details.
+const extraStoneHomes = [
+  [-112, 31, 13, 12, 9], [-96, 12, 12, 13, 8], [-75, -13, 13, 12, 9],
+  [-53, 70, 12, 12, 10], [-22, 82, 13, 12, 9], [9, 79, 14, 12, 10],
+  [34, 65, 12, 13, 9], [61, 43, 13, 12, 8], [75, 24, 12, 12, 9],
+  [89, 92, 12, 12, 8], [113, 108, 13, 12, 9], [142, 105, 13, 12, 8],
+  [177, 80, 12, 12, 8], [184, 52, 13, 12, 9], [151, 20, 12, 12, 8],
+  [112, 17, 12, 12, 8], [-151, 28, 12, 12, 8], [-130, 48, 13, 12, 9]
+];
+extraStoneHomes.forEach((b, i) => makeBuilding(b[0], b[1], b[2], b[3], b[4], 'stone', 'Dalmatian Home ' + (i + 1)));
+
+const extraModernBlocks = [
+  [94, -70, 19, 17, 19], [121, -78, 20, 17, 23], [151, -61, 18, 17, 18],
+  [74, -12, 17, 16, 16], [106, -35, 18, 16, 21], [-89, -102, 20, 17, 15],
+  [-44, -105, 19, 17, 17], [-12, -96, 20, 18, 19]
+];
+extraModernBlocks.forEach((b, i) => makeBuilding(b[0], b[1], b[2], b[3], b[4], 'modern', 'Coastal Apartment ' + (i + 1)));
+
+const extraVillas = [[151,-145],[180,-145],[205,-119],[202,-91],[181,-23],[154,-4]];
+extraVillas.forEach((p, i) => {
+  const villa = makeBuilding(p[0], p[1], 19, 16, 8 + (i % 3), 'villa', 'Adriatic Villa ' + (i + 1));
+  addBox(villa, 'Villa terrace', 0, 0.25, 10, 23, 0.28, 7, materials.roadEdge, false);
+  addBox(villa, 'Villa pool', 0, 0.45, 14, 9, 0.22, 4, materials.sea, false);
+});
+
+function makePalm(x, z, scale = 1) {
+  const y = groundY(x, z);
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * scale, 0.38 * scale, 5.2 * scale, 9), materials.trunk);
+  stem.position.set(x, y + 2.6 * scale, z);
+  stem.rotation.z = -0.07;
+  stem.castShadow = true;
+  scene.add(stem);
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.42 * scale, 4.2 * scale, 5), materials.pineLight);
+    leaf.position.set(x + Math.cos(angle) * 1.55 * scale, y + 5.1 * scale, z + Math.sin(angle) * 1.55 * scale);
+    leaf.rotation.z = Math.PI / 2 - Math.cos(angle) * 0.55;
+    leaf.rotation.x = Math.sin(angle) * 0.55;
+    leaf.castShadow = true;
+    scene.add(leaf);
+  }
+}
+[[-180,-103],[-157,-116],[-130,-121],[-105,-113],[-80,-116],[-55,-115],
+ [76,-151],[94,-153],[116,-151],[140,-143],[168,-128],[194,-102],
+ [-120,-55],[-95,-61],[60,8],[80,18],[98,34],[125,58],[151,64]].forEach((p, i) => makePalm(p[0], p[1], 0.85 + (i % 3) * 0.12));
+
+function makeStreetLamp(x, z) {
+  const y = groundY(x, z);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 5.2, 8), materials.carDark);
+  pole.position.set(x, y + 2.6, z);
+  pole.castShadow = true;
+  scene.add(pole);
+  const arm = addBox(scene, 'Street lamp arm', x + 0.55, y + 5.05, z, 1.2, 0.12, 0.12, materials.carDark, false);
+  const light = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe6a8 }));
+  light.position.set(x + 1.08, y + 4.9, z);
+  scene.add(light);
+}
+[[-175,-88],[-145,-109],[-115,-119],[-85,-116],[-55,-110],[-20,-104],
+ [18,-105],[52,-122],[80,-139],[110,-139],[140,-128],[164,-107],
+ [-65,10],[-20,34],[25,43],[70,55],[115,68],[153,49]].forEach(p => makeStreetLamp(p[0], p[1]));
+
+function makeBeachUmbrella(x, z, color) {
+  const y = groundY(x, z) + 0.35;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 2.1, 7), materials.wood);
+  pole.position.set(x, y + 1.05, z);
+  scene.add(pole);
+  const canopy = new THREE.Mesh(new THREE.ConeGeometry(1.65, 0.55, 12), mat(color, 0.8));
+  canopy.position.set(x, y + 2.15, z);
+  canopy.rotation.x = Math.PI;
+  canopy.castShadow = true;
+  scene.add(canopy);
+}
+[[-178,-112],[-160,-121],[-142,-125],[-123,-127],[-103,-125],[-84,-119],
+ [151,-132],[172,-122],[190,-105]].forEach((p, i) => makeBeachUmbrella(p[0], p[1], i % 2 ? 0xf1eee2 : 0x2d8190));
+
+// Small fishing boats give the village shoreline more life.
+function makeFishingBoat(x, z, heading = 0) {
+  const boat = new THREE.Group();
+  boat.position.set(x, 0.8, z);
+  boat.rotation.y = heading;
+  scene.add(boat);
+  addBox(boat, 'Fishing boat hull', 0, 0, 0, 2.1, 0.55, 5.2, materials.white);
+  addBox(boat, 'Fishing boat cabin', 0, 0.52, -0.35, 1.45, 0.8, 1.7, materials.white);
+  addBox(boat, 'Fishing boat windshield', 0, 0.65, 0.55, 1.2, 0.38, 0.08, materials.darkGlass, false);
+}
+makeFishingBoat(188, 21, 0.4);
+makeFishingBoat(205, 8, 0.1);
+makeFishingBoat(91, -170, -0.2);
+makeFishingBoat(115, -174, 0.15);
+
 // Player car: lightweight placeholder geometry, with simple arcade driving physics.
 const car = new THREE.Group();
 car.name = 'Player Blue Sport Coupe';
