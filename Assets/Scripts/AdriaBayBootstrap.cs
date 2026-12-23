@@ -582,6 +582,7 @@ public class AdriaBayBootstrap : MonoBehaviour
                 float x = treeZones[zone].x + (float)(random.NextDouble() * 34f - 17f);
                 float z = treeZones[zone].y + (float)(random.NextDouble() * 34f - 17f);
                 if (Mathf.Abs(x) < 150f && z > -80f && z < 150f) continue;
+                if (SampleMainlandHeight(x, z) < 0.8f) continue;
                 CreatePineTree(x, z, 0.8f + (float)random.NextDouble() * 0.5f);
             }
         }
