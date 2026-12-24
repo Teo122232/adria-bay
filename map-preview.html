@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b26">
+  <meta name="description" content="ADRIA BAY – interaktive Karten-Vorschau rund um Vodice, Tribunj und Srima in Kroatien.">
+  <title>ADRIA BAY — Karten-Vorschau</title>
+  <link rel="preconnect" href="https://tile.openstreetmap.org" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="./map-preview.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Zurück zu ADRIA BAY">
+        <span class="brand-mark">A</span>
+        <span class="brand-copy">
+          <strong>ADRIA BAY</strong>
+          <small>MAP PREVIEW · DALMATIAN COAST</small>
+        </span>
+      </a>
+      <div class="top-actions">
+        <span class="real-map-pill"><i></i> ECHTE KARTENDATEN</span>
+        <a class="back-link" href="./">Zum 3D-Spiel <span>↗</span></a>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="side-panel">
+        <div class="eyebrow">GEPLANTE SPIELREGION</div>
+        <h1>Vodice &<br>Tribunj.</h1>
+        <p class="intro">Die echte Küste als Grundlage für ADRIA BAY. Zoome hinein, verschiebe die Karte und schau dir an, wie die Orte wirklich zueinander liegen.</p>
+
+        <div class="place-heading">ORTE IN DER REGION</div>
+        <div class="place-list">
+          <button class="place-button" data-place="tribunj" type="button">
+            <span class="place-number">01</span>
+            <span class="place-copy"><strong>Tribunj</strong><small>Altstadt auf der kleinen Halbinsel</small></span>
+            <span class="place-arrow">↗</span>
+          </button>
+          <button class="place-button" data-place="vodice" type="button">
+            <span class="place-number">02</span>
+            <span class="place-copy"><strong>Vodice</strong><small>Stadt, Promenade und große Marina</small></span>
+            <span class="place-arrow">↗</span>
+          </button>
+          <button class="place-button" data-place="srima" type="button">
+            <span class="place-number">03</span>
+            <span class="place-copy"><strong>Srima</strong><small>Küstenort südöstlich von Vodice</small></span>
+            <span class="place-arrow">↗</span>
+          </button>
+          <button class="place-button" data-place="logorun" type="button">
+            <span class="place-number">04</span>
+            <span class="place-copy"><strong>Logorun</strong><small>Kleine Insel vor Tribunj</small></span>
+            <span class="place-arrow">↗</span>
+          </button>
+        </div>
+
+        <div class="panel-divider"></div>
+        <div class="map-facts">
+          <div><span class="fact-dot"></span><span>Originale Straßen und Küstenlinie</span></div>
+          <div><span class="fact-dot"></span><span>Orte und Inseln an echten Positionen</span></div>
+          <div><span class="fact-dot"></span><span>OpenStreetMap als Kartengrundlage</span></div>
+        </div>
+
+        <button class="fit-button" id="fit-region" type="button">GESAMTE REGION ANZEIGEN <span>⌖</span></button>
+        <p class="disclaimer">Dies ist die geografische Vorschau. Die 3D-Gebäude, Höhen und befahrbare Spielwelt werden anschließend darauf aufgebaut.</p>
+      </aside>
+
+      <section class="map-stage" aria-label="Interaktive Karte der Region Vodice und Tribunj">
+        <div id="map"></div>
+        <div class="map-title-chip"><span class="chip-kicker">CROATIA · ADRIATIC COAST</span><strong>ADRIA BAY</strong></div>
+        <div class="map-bottom-note"><span class="live-dot"></span> GEOGRAFISCHE VORSCHAU <span class="note-separator">/</span> NORDEN OBEN</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="./src/map-preview.js"></script>
+</body>
+</html>
