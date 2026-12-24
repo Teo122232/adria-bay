@@ -614,33 +614,287 @@ for (const x of [70,84,98,112,126,140]) {
   makeMarinaBollard(x,-105);
 }
 
-//// Player car: lightweight placeholder geometry, with simple arcade driving physics.
+// PLAYER CAR: detailed Porsche 911 GT3 RS-inspired track coupe.
+// Model is built from Three.js geometry so it is part of the actual 3D scene.
 const car = new THREE.Group();
-car.name = 'Player Blue Sport Coupe';
+car.name = 'GT3 RS Track Coupe';
 scene.add(car);
-const carBody = addBox(car, 'Car Body', 0, 0.9, 0, 2.05, 0.68, 4.05, materials.car);
-carBody.castShadow = true;
-addBox(car, 'Car Hood', 0, 1.25, 1.18, 1.82, 0.2, 1.45, materials.car);
-addBox(car, 'Car Cabin', 0, 1.48, -0.28, 1.55, 0.78, 1.85, materials.darkGlass);
-addBox(car, 'Car Roof', 0, 1.91, -0.32, 1.48, 0.12, 1.55, materials.car);
-addBox(car, 'Front Bumper', 0, 0.69, 2.04, 2.0, 0.22, 0.18, materials.carDark);
-addBox(car, 'Rear Bumper', 0, 0.69, -2.04, 2.0, 0.22, 0.18, materials.carDark);
+
+const carPaint = new THREE.MeshPhysicalMaterial({
+  color: 0xc9d2d6, metalness: 0.72, roughness: 0.24,
+  clearcoat: 1, clearcoatRoughness: 0.12
+});
+const carbon = new THREE.MeshStandardMaterial({ color: 0x101619, metalness: 0.42, roughness: 0.34 });
+const carbonWeave = new THREE.MeshStandardMaterial({ color: 0x20282a, metalness: 0.55, roughness: 0.42 });
+const glass = new THREE.MeshPhysicalMaterial({
+  color: 0x10232b, metalness: 0.35, roughness: 0.12,
+  transparent: true, opacity: 0.9, clearcoat: 1, side: THREE.DoubleSide
+});
+const trim = new THREE.MeshStandardMaterial({ color: 0x252c2e, metalness: 0.72, roughness: 0.3 });
+const rubber = new THREE.MeshStandardMaterial({ color: 0x090c0d, roughness: 0.94 });
+const rimMetal = new THREE.MeshStandardMaterial({ color: 0xb9c2c4, metalness: 0.92, roughness: 0.22 });
+const brakeRed = new THREE.MeshStandardMaterial({ color: 0x9c2523, metalness: 0.28, roughness: 0.48 });
+const lamp = new THREE.MeshPhysicalMaterial({
+  color: 0xdce9ee, emissive: 0x8dbdce, emissiveIntensity: 0.75,
+  metalness: 0.12, roughness: 0.12, transparent: true, opacity: 0.96
+});
+const rearLamp = new THREE.MeshStandardMaterial({
+  color: 0xb51f23, emissive: 0x5d080a, emissiveIntensity: 0.7,
+  metalness: 0.18, roughness: 0.2
+});
+
+function carBox(parent, name, x, y, z, sx, sy, sz, material, castShadow = true) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), material);
+  mesh.name = name;
+  mesh.position.set(x, y, z);
+  mesh.castShadow = castShadow;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function carPoly(parent, name, points, material) {
+  const geometry = new THREE.BufferGeometry();
+  const vertices = [];
+  for (const point of points) vertices.push(point[0], point[1], point[2]);
+  const indices = [];
+  for (let i = 1; i < points.length - 1; i++) indices.push(0, i, i + 1);
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  mesh.material = material;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+// Loft a smooth body from cross-sections along the car's length.
+// The nose points toward +Z; the broad rear haunches are toward -Z.
+function carLoft(parent, name, sections, material, radialSteps = 10) {
+  const vertices = [];
+  const indices = [];
+  const profile = [
+    [-0.52, 1], [-0.92, 0.88], [-1, 0.42], [-0.91, 0.12], [-0.64, 0],
+    [0.64, 0], [0.91, 0.12], [1, 0.42], [0.92, 0.88], [0.52, 1]
+  ];
+  for (const section of sections) {
+    const [z, width, bottom, shoulder, top] = section;
+    for (const [px, py] of profile) {
+      let y;
+      if (py === 0) y = bottom;
+      else if (py < 0.4) y = bottom + (shoulder - bottom) * py / 0.4;
+      else y = shoulder + (top - shoulder) * (py - 0.4) / 0.6;
+      vertices.push(px * width, y, z);
+    }
+  }
+  const stride = profile.length;
+  for (let s = 0; s < sections.length - 1; s++) {
+    for (let j = 0; j < stride; j++) {
+      const a = s * stride + j;
+      const b = s * stride + (j + 1) % stride;
+      const c = (s + 1) * stride + j;
+      const d = (s + 1) * stride + (j + 1) % stride;
+      indices.push(a, b, c, b, d, c);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = name;
+  mesh.material = material;
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  parent.add(mesh);
+  return mesh;
+}
+
+function makeWheel(side, z, label) {
+  const wheel = new THREE.Group();
+  wheel.name = label;
+  wheel.position.set(side * 1.02, 0.53, z);
+  car.add(wheel);
+
+  const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.34, 36, 1), rubber);
+  tire.rotation.z = Math.PI / 2;
+  tire.castShadow = true;
+  wheel.add(tire);
+
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.335, 0.045, 32), trim);
+  disc.rotation.z = Math.PI / 2;
+  disc.position.x = side * 0.105;
+  wheel.add(disc);
+
+  const caliper = carBox(wheel, label + ' red brake caliper', side * 0.13, 0.12, 0.24, 0.11, 0.32, 0.17, brakeRed);
+  caliper.rotation.x = -0.2;
+
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.39, 24), rimMetal);
+  hub.rotation.z = Math.PI / 2;
+  wheel.add(hub);
+
+  const rimFace = new THREE.Group();
+  rimFace.position.x = side * 0.178;
+  wheel.add(rimFace);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.355, 0.027, 8, 36), rimMetal);
+  lip.rotation.y = Math.PI / 2;
+  rimFace.add(lip);
+  for (let spoke = 0; spoke < 10; spoke++) {
+    const bar = carBox(rimFace, label + ' forged wheel spoke', 0, 0, 0, 0.045, 0.57, 0.055, rimMetal, false);
+    bar.rotation.x = spoke * Math.PI / 5;
+  }
+  const centerCap = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.035, 20), carbon);
+  centerCap.rotation.z = Math.PI / 2;
+  centerCap.position.x = side * 0.012;
+  rimFace.add(centerCap);
+
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(0.535, 0.065, 8, 28, Math.PI), carbon);
+  arch.rotation.y = Math.PI / 2;
+  arch.position.set(side * 0.96, 0.55, z);
+  car.add(arch);
+  return wheel;
+}
+
+// Main sculpted shell and dark lower aero floor.
+carLoft(car, 'Sculpted metallic GT3 body', [
+  [-2.34, 0.78, 0.49, 0.88, 1.00],
+  [-2.12, 0.91, 0.44, 1.03, 1.17],
+  [-1.72, 1.00, 0.41, 1.16, 1.26],
+  [-1.12, 1.00, 0.40, 1.16, 1.24],
+  [-0.35, 0.94, 0.40, 1.12, 1.19],
+  [0.55, 0.91, 0.41, 1.08, 1.15],
+  [1.28, 0.97, 0.43, 1.05, 1.12],
+  [1.82, 0.91, 0.47, 0.98, 1.05],
+  [2.22, 0.72, 0.53, 0.82, 0.88]
+], carPaint);
+carBox(car, 'Carbon undertray', 0, 0.42, -0.02, 1.74, 0.12, 4.25, carbon);
+carBox(car, 'Front carbon splitter', 0, 0.43, 2.30, 2.12, 0.10, 0.62, carbon);
+carBox(car, 'Splitter outer wing left', -0.93, 0.43, 2.32, 0.26, 0.13, 0.72, carbonWeave);
+carBox(car, 'Splitter outer wing right', 0.93, 0.43, 2.32, 0.26, 0.13, 0.72, carbonWeave);
+
+// Cockpit greenhouse, sloping windscreen and rear glass.
+carLoft(car, 'Dark glass cockpit', [
+  [-1.12, 0.65, 1.16, 1.25, 1.83],
+  [-0.66, 0.70, 1.18, 1.78, 2.03],
+  [0.10, 0.69, 1.16, 1.89, 2.08],
+  [0.66, 0.64, 1.12, 1.66, 1.90],
+  [0.93, 0.57, 1.10, 1.34, 1.56]
+], glass);
+carBox(car, 'Painted roof panel', 0, 2.045, -0.22, 1.04, 0.105, 0.72, carPaint);
+carBox(car, 'Roof carbon centre stripe', 0, 2.102, -0.22, 0.13, 0.012, 0.68, carbonWeave);
+
+// Windshield and rear hatch glass, plus narrow structural pillars.
 for (const side of [-1, 1]) {
-  for (const z of [-1.25, 1.25]) {
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.34, 18), materials.tire);
-    wheel.rotation.z = Math.PI / 2;
-    wheel.position.set(side * 1.02, 0.55, z);
-    wheel.castShadow = true;
-    car.add(wheel);
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.36, 16), materials.chrome);
-    hub.rotation.z = Math.PI / 2;
-    hub.position.copy(wheel.position);
-    car.add(hub);
+  const sx = side;
+  carPoly(car, 'Front windshield glass', [
+    [sx * 0.07, 1.91, 0.81], [sx * 0.58, 1.78, 0.69],
+    [sx * 0.54, 2.015, 0.12], [sx * 0.06, 2.045, 0.12]
+  ], glass);
+  carPoly(car, 'Rear sloped glass', [
+    [sx * 0.06, 2.045, -0.66], [sx * 0.54, 2.00, -0.66],
+    [sx * 0.62, 1.27, -1.25], [sx * 0.06, 1.27, -1.25]
+  ], glass);
+  carPoly(car, 'Side front window', [
+    [sx * 0.705, 1.31, 0.79], [sx * 0.655, 1.78, 0.58],
+    [sx * 0.66, 1.94, 0.08], [sx * 0.70, 1.94, -0.48],
+    [sx * 0.715, 1.34, -0.48]
+  ], glass);
+  carPoly(car, 'Side rear quarter window', [
+    [sx * 0.715, 1.32, -0.59], [sx * 0.66, 1.91, -0.59],
+    [sx * 0.59, 1.87, -0.98], [sx * 0.67, 1.30, -1.12]
+  ], glass);
+
+  // Painted window frames, mirrors and sculpted side skirts.
+  const aPillar = carBox(car, 'Painted A pillar', sx * 0.64, 1.60, 0.66, 0.095, 0.72, 0.13, carPaint);
+  aPillar.rotation.x = -0.42;
+  const bPillar = carBox(car, 'Black B pillar', sx * 0.70, 1.63, -0.50, 0.075, 0.70, 0.11, carbon);
+  bPillar.rotation.x = 0.04;
+  carBox(car, 'Carbon side skirt', sx * 0.94, 0.50, -0.03, 0.18, 0.17, 2.60, carbon);
+  const mirrorStem = carBox(car, 'Mirror stem', sx * 0.86, 1.34, 0.49, 0.23, 0.075, 0.20, trim);
+  mirrorStem.rotation.z = sx * -0.14;
+  const mirror = new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 10), carPaint);
+  mirror.scale.set(1.0, 0.55, 0.78);
+  mirror.position.set(sx * 1.01, 1.39, 0.46);
+  car.add(mirror);
+
+  // Functional-looking side air outlet behind the front wheel.
+  carBox(car, 'Front fender side vent', sx * 0.985, 0.91, 0.83, 0.045, 0.27, 0.48, carbon);
+  for (let slat = 0; slat < 3; slat++) {
+    carBox(car, 'Side vent carbon slat', sx * 1.012, 0.82 + slat * 0.085, 0.83, 0.025, 0.025, 0.35, rimMetal, false);
+  }
+  const doorHandle = carBox(car, 'Flush door handle', sx * 0.953, 1.02, -0.05, 0.027, 0.045, 0.23, trim, false);
+}
+
+makeWheel(-1, 1.37, 'Front left wheel');
+makeWheel(1, 1.37, 'Front right wheel');
+makeWheel(-1, -1.40, 'Rear left wheel');
+makeWheel(1, -1.40, 'Rear right wheel');
+
+// Hood creases and deep front air intakes.
+for (const side of [-1, 1]) {
+  const hoodLine = carBox(car, 'Hood sculpting crease', side * 0.50, 1.143, 1.57, 0.025, 0.015, 0.92, trim, false);
+  hoodLine.rotation.x = -0.03;
+  const headlightOuter = new THREE.Mesh(new THREE.SphereGeometry(0.245, 20, 14), carbon);
+  headlightOuter.scale.set(1.05, 0.42, 0.88);
+  headlightOuter.position.set(side * 0.62, 1.04, 1.91);
+  car.add(headlightOuter);
+  const headlightInner = new THREE.Mesh(new THREE.SphereGeometry(0.18, 20, 14), lamp);
+  headlightInner.scale.set(1.05, 0.38, 0.86);
+  headlightInner.position.set(side * 0.62, 1.075, 1.94);
+  car.add(headlightInner);
+
+  carBox(car, 'Front bumper intake', side * 0.64, 0.73, 2.18, 0.47, 0.36, 0.12, carbon);
+  carBox(car, 'Front intake inner wall', side * 0.64, 0.73, 2.105, 0.33, 0.23, 0.035, trim, false);
+  for (let fin = 0; fin < 4; fin++) {
+    carBox(car, 'Front intake vertical fin', side * (0.50 + fin * 0.095), 0.73, 2.09, 0.022, 0.27, 0.035, rimMetal, false);
+  }
+
+  // Rear-engine cooling slots on the rear deck.
+  for (let slot = 0; slot < 4; slot++) {
+    const vent = carBox(car, 'Rear deck cooling vent', side * 0.56, 1.255, -1.72 + slot * 0.16, 0.33, 0.025, 0.055, carbon, false);
+    vent.rotation.y = side * 0.06;
   }
 }
+
+// Full-width rear light bar, rear diffuser and central twin exhaust.
+carBox(car, 'Rear light bar dark housing', 0, 1.02, -2.23, 1.55, 0.19, 0.075, carbon);
+carBox(car, 'Continuous red rear light', 0, 1.045, -2.273, 1.42, 0.055, 0.025, rearLamp, false);
+carBox(car, 'Rear diffuser', 0, 0.47, -2.20, 1.78, 0.24, 0.55, carbon);
+for (let fin = -2; fin <= 2; fin++) {
+  carBox(car, 'Rear diffuser vertical fin', fin * 0.29, 0.43, -2.34, 0.065, 0.22, 0.48, carbonWeave);
+}
 for (const side of [-1, 1]) {
-  addBox(car, 'Headlight', side * 0.68, 1.0, 2.05, 0.48, 0.2, 0.08, materials.white, false);
-  addBox(car, 'Tail Light', side * 0.7, 0.98, -2.05, 0.42, 0.18, 0.08, mat(0xc54034), false);
+  const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.13, 0.16, 18), rimMetal);
+  exhaust.rotation.x = Math.PI / 2;
+  exhaust.position.set(side * 0.24, 0.68, -2.34);
+  car.add(exhaust);
+  carBox(car, 'Rear bumper reflector', side * 0.73, 0.82, -2.245, 0.24, 0.065, 0.035, rearLamp, false);
+}
+
+// Signature tall GT rear wing on two swan-neck carbon supports.
+for (const side of [-1, 1]) {
+  const support = carBox(car, 'Swan neck rear wing support', side * 0.54, 1.64, -1.94, 0.10, 0.70, 0.13, carbon);
+  support.rotation.x = -0.10;
+}
+const wing = carBox(car, 'Large GT rear wing', 0, 2.04, -1.98, 2.02, 0.13, 0.53, carbonWeave);
+wing.rotation.x = -0.035;
+carBox(car, 'Rear wing leading edge', 0, 2.10, -1.77, 2.0, 0.045, 0.12, carbon);
+for (const side of [-1, 1]) {
+  carBox(car, 'Rear wing end plate', side * 1.01, 2.04, -1.98, 0.055, 0.28, 0.52, carbon);
+}
+
+// Small motorsport details: tow point, badges, hood pins, mirrors and side markers.
+carBox(car, 'Front tow hook mount', 0.0, 0.52, 2.34, 0.19, 0.09, 0.08, brakeRed);
+for (const side of [-1, 1]) {
+  const sideMarker = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), lamp);
+  sideMarker.position.set(side * 0.95, 0.92, 1.46);
+  car.add(sideMarker);
+  const hoodPin = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.018, 12), rimMetal);
+  hoodPin.position.set(side * 0.72, 1.145, 1.26);
+  car.add(hoodPin);
 }
 
 const startPosition = new THREE.Vector3(-151, 0, -70);
