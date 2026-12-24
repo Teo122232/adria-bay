@@ -169,10 +169,67 @@ sea.position.y = 0;
 sea.receiveShadow = true;
 scene.add(sea);
 
-makeLand('Mainland', 0, 0, 230, 150, 0.37);
-makeLand('West Island', -340, 125, 70, 45, 1.2);
-makeLand('East Island', 340, 115, 88, 53, 2.4);
-makeLand('South Island', 205, -290, 64, 42, 0.8);
+// Irregular coastal silhouettes replace the old circular island placeholders.
+// Coordinates are a first hand-shaped blockout, not yet surveyed GIS coastline data.
+function makeCoastalLand(name, outline, isMainland = false) {
+  const shape = new THREE.Shape();
+  outline.forEach(([x, z], index) => {
+    const sx = x, sy = -z;
+    if (index === 0) shape.moveTo(sx, sy);
+    else shape.lineTo(sx, sy);
+  });
+  shape.closePath();
+  const geometry = new THREE.ShapeGeometry(shape, 2);
+  const source = geometry.attributes.position;
+  const positions = [];
+  const colors = [];
+  const grass = new THREE.Color(0x687d50);
+  const olive = new THREE.Color(0x92905d);
+  const coast = new THREE.Color(0xc9b98f);
+  for (let i = 0; i < source.count; i++) {
+    const x = source.getX(i);
+    const z = -source.getY(i);
+    const y = isMainland ? islandHeight(x, z, 235, 155) : 2.0 + 0.45 * Math.sin(x * 0.025 + z * 0.02);
+    positions.push(x, y, z);
+    const tint = ((Math.sin(x * 0.035) + Math.cos(z * 0.04)) * 0.5 + 0.5);
+    const color = grass.clone().lerp(olive, tint * 0.42).lerp(coast, 0.08);
+    colors.push(color.r, color.g, color.b);
+  }
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  const land = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 1, side: THREE.DoubleSide
+  }));
+  land.name = name;
+  land.receiveShadow = true;
+  land.castShadow = true;
+  scene.add(land);
+  return land;
+}
+
+makeCoastalLand('Vodice and Tribunj mainland coastline', [
+  [-218,-18],[-211,-48],[-197,-76],[-177,-101],[-151,-119],[-126,-132],
+  [-99,-139],[-77,-134],[-57,-143],[-29,-138],[-4,-129],[18,-137],
+  [43,-129],[64,-115],[88,-121],[111,-108],[137,-99],[160,-81],
+  [184,-59],[198,-31],[194,-8],[178,9],[185,30],[171,51],[155,68],
+  [139,83],[116,97],[91,108],[66,116],[42,128],[14,137],[-13,133],
+  [-39,123],[-63,114],[-88,122],[-113,111],[-137,96],[-159,77],
+  [-179,54],[-197,30],[-212,6]
+], true);
+
+makeCoastalLand('West Adriatic island', [
+  [-383,119],[-374,99],[-355,91],[-333,96],[-315,111],[-309,132],
+  [-320,151],[-344,163],[-367,153],[-382,137]
+]);
+makeCoastalLand('East Adriatic island', [
+  [296,105],[309,83],[335,75],[362,84],[385,103],[394,127],
+  [379,149],[353,163],[325,153],[305,133]
+]);
+makeCoastalLand('South Adriatic island', [
+  [171,-298],[183,-321],[207,-332],[231,-324],[246,-304],
+  [240,-280],[219,-264],[193,-269],[176,-283]
+]);
 
 function groundY(x, z) {
   return islandHeight(x, z);
