@@ -65,7 +65,7 @@ kbd { min-width: 22px; padding: 4px 5px; text-align: center; color: white; borde
   .speed-line strong { font-size: 33px; }
   .location-card { top: 75px; left: 15px; padding: 10px 12px; }
   .location-name { font-size: 12px; }
-  .help-card { left: 15px; right: 15px; top: 145px; bottom: auto; width: auto; max-width: 390px; padding: 10px 12px; opacity: .92; }
+  .help-card { display: none; }
   .help-card.compact { display: none; }
   .help-title { margin-bottom: 6px; }
   .key-row { min-height: 23px; font-size: 9px; }
