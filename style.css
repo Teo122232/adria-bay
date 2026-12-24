@@ -65,11 +65,14 @@ kbd { min-width: 22px; padding: 4px 5px; text-align: center; color: white; borde
   .speed-line strong { font-size: 33px; }
   .location-card { top: 75px; left: 15px; padding: 10px 12px; }
   .location-name { font-size: 12px; }
-  .help-card { left: 15px; bottom: 18px; width: min(340px, calc(100vw - 30px)); padding: 12px; opacity: .94; }
+  .help-card { left: 15px; right: 15px; top: 145px; bottom: auto; width: auto; max-width: 390px; padding: 10px 12px; opacity: .92; }
   .help-card.compact { display: none; }
-  .key-row { font-size: 9px; }
+  .help-title { margin-bottom: 6px; }
+  .key-row { min-height: 23px; font-size: 9px; }
+  .help-foot { margin-top: 6px; padding-top: 6px; }
   .bottom-left { display: none; }
-  .bottom-right { right: 14px; bottom: 15px; width: 102px; }
-  #minimap { width: 102px; height: 102px; }
-  .touch-controls { display: flex; }
+  .bottom-right { right: 14px; bottom: 94px; width: 84px; }
+  #minimap { width: 84px; height: 84px; }
+  .touch-controls { display: flex; bottom: 17px; }
+  .touch-controls button { width: 58px; height: 58px; }
 }
