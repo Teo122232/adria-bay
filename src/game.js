@@ -14,12 +14,12 @@ try {
   throw error;
 }
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
-renderer.shadowMap.enabled = true;
+renderer.shadowMap.enabled = window.innerWidth > 700;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 root.appendChild(renderer.domElement);
 
@@ -41,7 +41,8 @@ sun.shadow.camera.left = -330;
 sun.shadow.camera.right = 330;
 sun.shadow.camera.top = 330;
 sun.shadow.camera.bottom = -330;
-sun.shadow.bias = -0.00025;
+sun.shadow.bias = -0.0008;
+sun.shadow.normalBias = 0.035;
 scene.add(sun);
 
 const mat = (color, roughness = 0.82, metalness = 0) =>
@@ -90,7 +91,7 @@ function islandHeight(x, z, rx = 230, rz = 150) {
   const radius = Math.sqrt(nx * nx + nz * nz);
   const hillA = 10 * Math.exp(-(((x + 85) / 95) ** 2 + ((z - 40) / 80) ** 2));
   const hillB = 7 * Math.exp(-(((x - 105) / 82) ** 2 + ((z - 72) / 90) ** 2));
-  const ripple = 0.65 * Math.sin(x * 0.035) * Math.cos(z * 0.027);
+  const ripple = 0.12 * Math.sin(x * 0.035) * Math.cos(z * 0.027);
   return 1.25 + Math.max(0, 1 - radius) * 8 + hillA + hillB + ripple;
 }
 
@@ -954,7 +955,7 @@ for (const side of [-1, 1]) {
   car.add(hoodPin);
 }
 
-const startPosition = new THREE.Vector3(-151, 0, -70);
+const startPosition = new THREE.Vector3(-180, 0, -85);
 let heading = Math.PI * 0.43;
 let speed = 0;
 let handbrake = false;
