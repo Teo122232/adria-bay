@@ -27,8 +27,6 @@ jobs:
           node-version: 22
 
       - name: Fetch OpenStreetMap snapshot
-        env:
-          OVERPASS_URL: https://overpass.private.coffee/api/interpreter
         run: |
           mkdir -p assets
           cat > /tmp/adria-bay.overpassql <<'QL'
@@ -46,10 +44,26 @@ jobs:
           );
           out geom;
           QL
-          curl --fail-with-body --location --retry 2 --retry-delay 4 --max-time 180 \
-            --data-urlencode "data@/tmp/adria-bay.overpassql" \
-            "$OVERPASS_URL" \
-            --output assets/osm-data.json
+          snapshot_ok=0
+          for endpoint in \
+            "https://overpass-api.de/api/interpreter" \
+            "https://overpass.private.coffee/api/interpreter"; do
+            echo "Trying OSM endpoint: $endpoint"
+            if curl --fail-with-body --location --retry 1 --retry-delay 3 --max-time 120 \
+              --data-urlencode "data@/tmp/adria-bay.overpassql" \
+              "$endpoint" \
+              --output assets/osm-data.json; then
+              snapshot_ok=1
+              break
+            fi
+          done
+
+          if [ "$snapshot_ok" -ne 1 ]; then
+            echo "Public Overpass endpoints unavailable; reusing the last deployed OSM snapshot."
+            curl --fail --location --retry 2 --retry-delay 3 --max-time 120 \
+              "https://teo122232.github.io/adria-bay/assets/osm-data.json?fallback=$(date +%s)" \
+              --output assets/osm-data.json
+          fi
           node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('assets/osm-data.json','utf8'));if(!Array.isArray(d.elements)||d.elements.length<100)throw new Error('OSM snapshot missing/incomplete: '+(d.elements?.length||0)+' elements');console.log('OSM snapshot:',d.elements.length,'elements; base',d.osm3s?.timestamp_osm_base||'unknown');"
           cat > assets/osm-data-ATTRIBUTION.txt <<'EOF'
           © OpenStreetMap contributors
