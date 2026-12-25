@@ -146,3 +146,56 @@ kbd { min-width: 22px; padding: 4px 5px; text-align: center; color: white; borde
 @media (prefers-reduced-motion: reduce) {
   .loading-image { animation: none; transform: none; }
 }
+
+
+/* Real loading progress overlay: covers the baked-in decorative bar in the artwork. */
+.loading-progress {
+  position: absolute;
+  z-index: 4;
+  left: 3.2%;
+  bottom: 3.4%;
+  width: min(470px, 48vw);
+  padding: 12px 14px 13px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 5px;
+  background: rgba(3, 18, 27, .76);
+  box-shadow: 0 8px 28px rgba(0,0,0,.24);
+  backdrop-filter: blur(7px);
+}
+.loading-progress-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+  color: #fff;
+  font: 700 11px 'DM Sans', sans-serif;
+  letter-spacing: .16em;
+  text-shadow: 0 1px 5px rgba(0,0,0,.7);
+}
+.loading-progress-heading strong {
+  color: #a7f0df;
+  font: 700 13px 'Space Grotesk', sans-serif;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+.loading-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 2px;
+  background: rgba(255,255,255,.20);
+}
+.loading-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #7ad8c8, #fff4d8);
+  box-shadow: 0 0 12px rgba(122,216,200,.65);
+  transition: width .35s ease;
+}
+@media (max-width: 700px) {
+  .loading-progress { left: 4%; bottom: 4%; width: 72vw; padding: 9px 10px 10px; }
+  .loading-progress-heading { font-size: 8px; margin-bottom: 7px; }
+  .loading-progress-heading strong { font-size: 11px; }
+  .loading-progress-track { height: 7px; }
+}
