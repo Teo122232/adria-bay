@@ -43,7 +43,7 @@ export function createTerrainHeightSampler(terrainData, bounds) {
 }
 
 export function buildTerrainSurface(THREE, scene, bounds, landRings, heightAt) {
-  // Dense render mesh interpolated from the genuine 90 m elevation source.
+  // Dense render mesh interpolated from the Mapzen/Skadi SRTM source elevation grid.
   const xSegments = 260;
   const zSegments = 220;
   const columns = xSegments + 1;
@@ -137,7 +137,7 @@ export function buildTerrainSurface(THREE, scene, bounds, landRings, heightAt) {
     roughness: 0.98,
     side: THREE.DoubleSide
   }));
-  mesh.name = 'Copernicus GLO-90 terrain with real elevation';
+  mesh.name = 'Mapzen/Skadi SRTM terrain with real elevation';
   mesh.receiveShadow = true;
   mesh.castShadow = false;
   scene.add(mesh);
