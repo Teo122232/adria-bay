@@ -76,3 +76,22 @@ kbd { min-width: 22px; padding: 4px 5px; text-align: center; color: white; borde
   .touch-controls { display: flex; bottom: 17px; }
   .touch-controls button { width: 58px; height: 58px; }
 }
+
+.map-attribution {
+  position: absolute;
+  z-index: 3;
+  left: 28px;
+  bottom: 20px;
+  padding: 6px 9px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 7px;
+  background: rgba(5,23,33,.68);
+  color: #b7c8c8;
+  font-size: 9px;
+  letter-spacing: .01em;
+  backdrop-filter: blur(8px);
+}
+.map-attribution a { color: #dceae3; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 700px) {
+  .map-attribution { left: 12px; bottom: 87px; font-size: 7px; padding: 5px 7px; }
+}
