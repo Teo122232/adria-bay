@@ -1,4 +1,5 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { addDalmatianArchitecture } from './coastal-models.js';
 
 const OVERPASS_ENDPOINTS = [
   'https://ovp.dresel.systems/api/interpreter',
@@ -808,6 +809,15 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     geometries.forEach(geometry => geometry.dispose());
   }
 
+  onProgress('Dalmatinische Häuser und Kirchtürme werden aufgebaut');
+  const architecture = addDalmatianArchitecture({
+    THREE,
+    scene,
+    elements,
+    project,
+    terrainHeight
+  });
+
   onProgress('Gebäudegrundrisse werden zu 3D-Häusern');
   const wallMaterials = [
     new THREE.MeshStandardMaterial({ color: 0xd9cfb8, roughness: 0.96 }),
@@ -832,6 +842,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   const buildingBatches = Array.from({ length: wallMaterials.length * roofMaterials.length }, () => []);
   let buildingCount = 0;
   for (const item of buildingElements) {
+    if (architecture.excludedBuildingIds.has(item.el.id)) continue;
     const tags = item.el.tags || {};
     const ring = item.ring;
     const shape = new THREE.Shape();
@@ -1022,7 +1033,10 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
       coastlinePolygons: landRings.length,
       trees: treeCount + oliveCount,
       piers: pierCount,
-      yachts: yachtCount
+      yachts: yachtCount,
+      detailedHouses: architecture.houseCount,
+      detailedChurches: architecture.churchCount,
+      architectureMeshes: architecture.mergedMeshes
     }
   };
 }
