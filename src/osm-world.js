@@ -1,5 +1,6 @@
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { addDalmatianArchitecture } from './coastal-models.js';
+import { addCoastlineEdges, buildTerrainSurface, createAnimatedOcean, createTerrainHeightSampler, fetchTerrainData } from './terrain-water.js';
 
 const OVERPASS_ENDPOINTS = [
   'https://ovp.dresel.systems/api/interpreter',
@@ -861,35 +862,15 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   if (!landRings.length) throw new Error('Die OpenStreetMap-Küstenlinien konnten nicht zu Landflächen verbunden werden.');
 
   const isLand = point => landRings.some(ring => pointInPolygon(point, ring));
+  const terrainData = await fetchTerrainData(onProgress);
+  const terrainHeight = createTerrainHeightSampler(terrainData, bounds);
 
-  const terrainHeight = (x, z) => {
-    const hillA = 24 * Math.exp(-(((x + 1750) / 1900) ** 2 + ((z - 1850) / 1250) ** 2));
-    const hillB = 17 * Math.exp(-(((x - 1250) / 2200) ** 2 + ((z - 2250) / 1450) ** 2));
-    const lowRelief = 0.22 * Math.sin(x * 0.0011) * Math.cos(z * 0.0013);
-    return 0.2 + hillA + hillB + lowRelief;
-  };
+  onProgress('Copernicus-Höhengelände mit Hügeln und Hängen wird aufgebaut');
+  buildTerrainSurface(THREE, scene, bounds, landRings, terrainHeight);
 
-  onProgress('Landflächen und Küsten werden aufgebaut');
-  const sea = new THREE.Mesh(
-    new THREE.PlaneGeometry((bounds.maxX - bounds.minX) + 5000, (bounds.maxZ - bounds.minZ) + 5000),
-    materials.sea
-  );
-  sea.rotation.x = -Math.PI / 2;
-  sea.position.set((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
-  sea.name = 'Adriatic Sea';
-  scene.add(sea);
-
-  landRings.forEach((ring, i) => makeLandMesh(THREE, scene, ring, terrainHeight, i));
-
-  const coastMaterial = new THREE.LineBasicMaterial({ color: 0xd5c49a, transparent: true, opacity: 0.92 });
-  for (const ring of landRings) {
-    const points = ring.map(p => new THREE.Vector3(p.x, terrainHeight(p.x, p.z) + 0.10, p.z));
-    points.push(points[0]);
-    const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
-    const line = new THREE.Line(lineGeometry, coastMaterial);
-    line.name = 'OpenStreetMap coastline edge';
-    scene.add(line);
-  }
+  onProgress('Adria-Wasser mit bewegten Wellen wird aufgebaut');
+  const ocean = createAnimatedOcean(THREE, scene, bounds);
+  addCoastlineEdges(THREE, scene, landRings, terrainHeight);
 
   onProgress('Straßen und Wege werden gebaut');
   const roadMaterials = {
@@ -1160,7 +1141,10 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     isLand: (x, z) => isLand({ x, z }),
     locationName,
     drawMinimap,
+    update: (time) => ocean.update(time),
     stats: {
+      terrainSource: terrainData.source || 'Copernicus DEM 2021 GLO-90',
+      terrainResolutionMeters: terrainData.resolutionMeters || 90,
       roadSegments: roadCount,
       buildingFootprints: buildingCount,
       coastlinePolygons: landRings.length,
