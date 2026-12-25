@@ -45,18 +45,30 @@ jobs:
           out geom;
           QL
           snapshot_ok=0
-          for endpoint in \
-            "https://overpass-api.de/api/interpreter" \
-            "https://overpass.private.coffee/api/interpreter"; do
-            echo "Trying OSM endpoint: $endpoint"
-            if curl --fail-with-body --location --retry 1 --retry-delay 3 --max-time 120 \
-              --data-urlencode "data@/tmp/adria-bay.overpassql" \
-              "$endpoint" \
-              --output assets/osm-data.json; then
+          echo "Checking for the previously deployed OSM snapshot."
+          if curl --fail --location --retry 1 --retry-delay 2 --max-time 45 \
+            "https://teo122232.github.io/adria-bay/assets/osm-data.json?reuse=$(date +%s)" \
+            --output assets/osm-data.json; then
+            if node -e "const d=JSON.parse(require('fs').readFileSync('assets/osm-data.json','utf8'));if(!Array.isArray(d.elements)||d.elements.length<100)process.exit(1);"; then
               snapshot_ok=1
-              break
+              echo "Reusing the previously published OSM snapshot."
             fi
-          done
+          fi
+
+          if [ "$snapshot_ok" -ne 1 ]; then
+            for endpoint in \
+              "https://overpass-api.de/api/interpreter" \
+              "https://overpass.private.coffee/api/interpreter"; do
+              echo "Trying OSM endpoint: $endpoint"
+              if curl --fail-with-body --location --retry 1 --retry-delay 3 --max-time 120 \
+                --data-urlencode "data@/tmp/adria-bay.overpassql" \
+                "$endpoint" \
+                --output assets/osm-data.json; then
+                snapshot_ok=1
+                break
+              fi
+            done
+          fi
 
           if [ "$snapshot_ok" -ne 1 ]; then
             echo "Public Overpass endpoints unavailable; reusing the last deployed OSM snapshot."
