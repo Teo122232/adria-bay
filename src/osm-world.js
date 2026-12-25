@@ -865,7 +865,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   const terrainHeight = (x, z) => {
     const hillA = 24 * Math.exp(-(((x + 1750) / 1900) ** 2 + ((z - 1850) / 1250) ** 2));
     const hillB = 17 * Math.exp(-(((x - 1250) / 2200) ** 2 + ((z - 2250) / 1450) ** 2));
-    const lowRelief = 1.15 * Math.sin(x * 0.0011) * Math.cos(z * 0.0013);
+    const lowRelief = 0.22 * Math.sin(x * 0.0011) * Math.cos(z * 0.0013);
     return 0.2 + hillA + hillB + lowRelief;
   };
 
