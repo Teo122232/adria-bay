@@ -77,9 +77,11 @@ jobs:
           test -s style.css
           test -s src/game.js
           test -s src/osm-world.js
+          test -s src/coastal-models.js
           test -s assets/osm-data.json
           node --check src/game.js
           node --check src/osm-world.js
+          node --check src/coastal-models.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
