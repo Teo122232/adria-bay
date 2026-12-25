@@ -12,9 +12,12 @@ const EXTENT = {
 const WIDTH = 96;
 const HEIGHT = 80;
 const BATCH_SIZE = 100;
-const CONCURRENCY = 5;
+const CONCURRENCY = 1;
+const INTER_BATCH_DELAY_MS = 1100;
 const OUTPUT = 'assets/terrain-data.json';
 const FALLBACK_URL = 'https://teo122232.github.io/adria-bay/assets/terrain-data.json';
+
+function errorDelay(error, attempt) { return Math.max(error?.retryAfterMs || 0, Math.min(45000, 5000 * attempt)); }
 
 function makeCoordinates() {
   const values = [];
@@ -30,7 +33,7 @@ function makeCoordinates() {
 
 async function fetchBatch(batch, batchNumber, totalBatches) {
   let lastError;
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 45000);
     try {
@@ -42,7 +45,12 @@ async function fetchBatch(batch, batchNumber, totalBatches) {
         headers: { Accept: 'application/json' },
         signal: controller.signal
       });
-      if (!response.ok) throw new Error('Open-Meteo HTTP ' + response.status);
+      if (!response.ok) {
+        const retryAfter = Number(response.headers.get('retry-after'));
+        const error = new Error('Open-Meteo HTTP ' + response.status);
+        if (Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfterMs = retryAfter * 1000;
+        throw error;
+      }
       const data = await response.json();
       if (!Array.isArray(data.elevation) || data.elevation.length !== batch.length) {
         throw new Error('Elevation response has an unexpected number of values.');
@@ -59,7 +67,10 @@ async function fetchBatch(batch, batchNumber, totalBatches) {
     } finally {
       clearTimeout(timeout);
     }
-    if (attempt < 4) await new Promise(resolve => setTimeout(resolve, 1200 * attempt));
+    if (attempt < 5) {
+      const backoff = errorDelay(lastError, attempt);
+      await new Promise(resolve => setTimeout(resolve, backoff));
+    }
   }
   throw lastError || new Error('Elevation service did not respond.');
 }
@@ -81,6 +92,9 @@ async function fetchAllElevations(coordinates) {
       batch.forEach((point, index) => {
         values[point.index] = heights[index];
       });
+      if (batchIndex + 1 < batches.length) {
+        await new Promise(resolve => setTimeout(resolve, INTER_BATCH_DELAY_MS));
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, batches.length) }, worker));
