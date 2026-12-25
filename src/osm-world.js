@@ -726,6 +726,8 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   const landRings = coastlineRings.filter(r => areaOf(r) > 10000).slice(0, 35);
   if (!landRings.length) throw new Error('Die OpenStreetMap-Küstenlinien konnten nicht zu Landflächen verbunden werden.');
 
+  const isLand = point => landRings.some(ring => pointInPolygon(point, ring));
+
   const terrainHeight = (x, z) => {
     const hillA = 24 * Math.exp(-(((x + 1750) / 1900) ** 2 + ((z - 1850) / 1250) ** 2));
     const hillB = 17 * Math.exp(-(((x - 1250) / 2200) ** 2 + ((z - 2250) / 1450) ** 2));
@@ -944,7 +946,6 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   const vodice = project(43.7607, 15.7791);
   const start = nearestRoadStart(roads, vodice);
 
-  const isLand = point => landRings.some(ring => pointInPolygon(point, ring));
   const locationName = point => {
     let best = null;
     let bestD = Infinity;
