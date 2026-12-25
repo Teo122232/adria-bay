@@ -904,7 +904,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   let pierCount = 0;
   for (const el of elements) {
     if (el.type !== 'way' || !el.tags) continue;
-    if (el.tags.highway) {
+    if (el.tags.highway && !(el.tags.bridge === 'yes' && el.tags['bridge:name'] === 'Vanka sela most')) {
       const clipped = wayPoints(el, bounds, true);
       for (const points of clipped) {
         if (points.length < 2) continue;
