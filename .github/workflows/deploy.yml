@@ -82,12 +82,14 @@ jobs:
           test -s src/game.js
           test -s src/osm-world.js
           test -s src/coastal-models.js
+          test -s src/terrain-water.js
           test -s scripts/build-terrain.mjs
           test -s assets/osm-data.json
           test -s assets/terrain-data.json
           node --check src/game.js
           node --check src/osm-world.js
           node --check src/coastal-models.js
+          node --check src/terrain-water.js
           node --check scripts/build-terrain.mjs
 
       - name: Configure GitHub Pages
