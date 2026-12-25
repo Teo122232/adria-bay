@@ -1,7 +1,7 @@
 # ADRIA BAY — World & Map Specification
 
 Status: production planning baseline  
-Target engine: Unreal Engine 5 (planned; browser prototype remains separate until the migration is verified)  
+Target engine: Three.js browser game (GitHub Pages); no Unreal Engine dependency  
 Budget target: €0
 
 ## 1. Creative direction
@@ -57,14 +57,14 @@ For world construction, transform geographic coordinates into a metric projected
 8. Add vegetation, beaches, piers, yachts, street furniture and lighting only after the base geography passes review.
 9. Compare top-down and ground-level views against real reference imagery; correct mismatches before expanding the map.
 
-## 5. Unreal Engine implementation principles
+## 5. Browser-game implementation principles
 
-- Use Unreal Engine 5 as the intended high-fidelity target, subject to confirming that the user's computer can run the editor.
-- Keep the existing Three.js browser prototype as a separate playable prototype until an Unreal build exists and has been tested. Do not silently describe the browser build as an Unreal project.
-- Prefer built-in Unreal features and genuinely free assets/tools.
+- Keep the project browser-based with Three.js, JavaScript and GitHub Pages; do not require Unreal Engine or local software installation.
+- Build the map from geographic source data in a repeatable import pipeline, then render terrain, roads, buildings and vegetation in Three.js.
+- Prefer free, openly licensed data and tools; keep source and licence attribution in the repository.
 - Do not add paid plugins, paid assets, subscriptions or services. If a feature cannot be achieved at €0, document the limitation and find a free alternative.
-- Use modular, reusable environment assets and sensible level streaming/world partitioning if the final world size requires it.
-- Optimise early: use appropriate LODs, instancing for vegetation, collision proxies and sensible texture sizes.
+- Use modular reusable environment assets and chunked loading if the world size requires it.
+- Optimise early: use instancing for vegetation, simplified collision and sensible texture sizes.
 - Keep a clear distinction between greybox placeholders, imported reference data and final-quality assets.
 
 ## 6. Quality gates
@@ -89,6 +89,6 @@ A phase is not complete just because files were generated or a workflow passed.
 
 ## 7. Current known status (baseline)
 
-The existing repository is a browser-based Three.js greybox prototype. It contains procedural placeholder terrain, approximate roads and simple placeholder buildings/vehicle geometry. It is not yet a faithful real-world map, does not yet contain a genuine Porsche asset, and has not been validated as an Unreal Engine project.
+The existing repository is a browser-based Three.js greybox prototype and remains the chosen project target. It contains procedural placeholder terrain, approximate roads and simple placeholder buildings/vehicle geometry. It is not yet a faithful real-world map, does not yet contain a genuine Porsche asset, and has not been validated as an Unreal Engine project.
 
 This specification is the agreed target for future work; it does not claim that these features have already been implemented.
