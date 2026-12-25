@@ -15,21 +15,66 @@ const GEO = {
   originLon: 15.771
 };
 
-function projectedBounds() {
-  const mx = 111320 * Math.cos(GEO.originLat * Math.PI / 180);
-  const mz = 111132;
-  return {
-    minX: (GEO.west - GEO.originLon) * mx,
-    maxX: (GEO.east - GEO.originLon) * mx,
-    minZ: (GEO.south - GEO.originLat) * mz,
-    maxZ: (GEO.north - GEO.originLat) * mz
-  };
+// WGS84 Transverse Mercator projection, UTM zone 33N (central meridian 15°E).
+// Keep a local origin near the playable region to keep Three.js coordinates small.
+const WGS84_A = 6378137.0;
+const WGS84_F = 1 / 298.257223563;
+const WGS84_E2 = WGS84_F * (2 - WGS84_F);
+const UTM_E2P = WGS84_E2 / (1 - WGS84_E2);
+const UTM_K0 = 0.9996;
+const UTM_LON0 = 15 * Math.PI / 180;
+
+function rawUtm33(lat, lon) {
+  const phi = lat * Math.PI / 180;
+  const lambda = lon * Math.PI / 180;
+  const sinPhi = Math.sin(phi);
+  const cosPhi = Math.cos(phi);
+  const tanPhi = Math.tan(phi);
+  const n = WGS84_A / Math.sqrt(1 - WGS84_E2 * sinPhi * sinPhi);
+  const t = tanPhi * tanPhi;
+  const c = UTM_E2P * cosPhi * cosPhi;
+  const a = cosPhi * (lambda - UTM_LON0);
+  const e4 = WGS84_E2 * WGS84_E2;
+  const e6 = e4 * WGS84_E2;
+  const m = WGS84_A * (
+    (1 - WGS84_E2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * phi
+    - (3 * WGS84_E2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * phi)
+    + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * phi)
+    - (35 * e6 / 3072) * Math.sin(6 * phi)
+  );
+  const easting = 500000 + UTM_K0 * n * (
+    a + (1 - t + c) * a ** 3 / 6
+    + (5 - 18 * t + t * t + 72 * c - 58 * UTM_E2P) * a ** 5 / 120
+  );
+  const northing = UTM_K0 * (
+    m + n * tanPhi * (
+      a * a / 2
+      + (5 - t + 9 * c + 4 * c * c) * a ** 4 / 24
+      + (61 - 58 * t + t * t + 600 * c - 330 * UTM_E2P) * a ** 6 / 720
+    )
+  );
+  return { x: easting, z: northing };
 }
 
+const UTM_ORIGIN = rawUtm33(GEO.originLat, GEO.originLon);
+
 function project(lat, lon) {
+  const point = rawUtm33(lat, lon);
+  return { x: point.x - UTM_ORIGIN.x, z: point.z - UTM_ORIGIN.z };
+}
+
+function projectedBounds() {
+  const corners = [
+    project(GEO.south, GEO.west),
+    project(GEO.south, GEO.east),
+    project(GEO.north, GEO.west),
+    project(GEO.north, GEO.east)
+  ];
   return {
-    x: (lon - GEO.originLon) * 111320 * Math.cos(GEO.originLat * Math.PI / 180),
-    z: (lat - GEO.originLat) * 111132
+    minX: Math.min(...corners.map(p => p.x)),
+    maxX: Math.max(...corners.map(p => p.x)),
+    minZ: Math.min(...corners.map(p => p.z)),
+    maxZ: Math.max(...corners.map(p => p.z))
   };
 }
 
