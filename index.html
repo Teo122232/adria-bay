@@ -69,62 +69,8 @@
     </div>
     <div id="loading" class="loading-screen">
       <div class="loading-scene" aria-hidden="true">
-        <svg class="coast-art" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-          <defs>
-            <linearGradient id="sea" x2="0.9" y2="1"><stop stop-color="#0b5265"/><stop offset=".55" stop-color="#087f91"/><stop offset="1" stop-color="#43b5ad"/></linearGradient>
-            <linearGradient id="land" x2=".8" y2="1"><stop stop-color="#78936d"/><stop offset="1" stop-color="#334f43"/></linearGradient>
-            <linearGradient id="road" x2="0" y2="1"><stop stop-color="#555b58"/><stop offset="1" stop-color="#252e30"/></linearGradient>
-            <filter id="soft"><feGaussianBlur stdDeviation="22"/></filter>
-            <pattern id="water-lines" width="180" height="90" patternUnits="userSpaceOnUse"><path d="M8 28q32-10 64 0t64 0M-20 68q32-10 64 0t64 0" fill="none" stroke="#a2e3d8" stroke-opacity=".16" stroke-width="2"/></pattern>
-          </defs>
-          <rect width="1600" height="900" fill="url(#sea)"/>
-          <rect width="1600" height="900" fill="url(#water-lines)"/>
-          <path d="M0 0H1600V240Q1430 210 1320 285T1090 310Q940 270 850 350T610 355Q470 310 350 390T0 430Z" fill="#23463f" opacity=".8"/>
-          <path d="M0 0H1600V190Q1430 170 1300 240T1080 270Q920 235 840 315T590 315Q430 270 320 350T0 390Z" fill="url(#land)"/>
-          <path d="M0 0H1600V120Q1420 130 1280 190T1060 215Q910 190 815 255T570 265Q420 225 300 300T0 335Z" fill="#8b9b70" opacity=".55"/>
-          <path d="M0 900V650Q160 610 270 655T500 610Q650 555 760 625T1010 610Q1150 570 1280 630T1600 590V900Z" fill="#41634d"/>
-          <path d="M0 900V710Q170 665 280 705T500 670Q660 620 770 680T1010 670Q1150 625 1280 685T1600 645V900Z" fill="#71865d"/>
-          <path d="M0 900V790Q180 730 320 775T570 740Q720 700 850 755T1110 745Q1320 700 1600 750V900Z" fill="#9a9a69" opacity=".65"/>
-          <path d="M1180 900Q1130 790 1200 700Q1280 610 1390 615Q1500 620 1600 560V900Z" fill="#2f5947"/>
-          <path d="M80 0Q180 100 255 155T390 250Q485 300 530 390T660 500Q750 570 840 580T1010 640Q1100 710 1080 900" fill="none" stroke="#e1d4b0" stroke-width="48" stroke-linecap="round"/>
-          <path d="M80 0Q180 100 255 155T390 250Q485 300 530 390T660 500Q750 570 840 580T1010 640Q1100 710 1080 900" fill="none" stroke="url(#road)" stroke-width="40" stroke-linecap="round"/>
-          <path d="M80 0Q180 100 255 155T390 250Q485 300 530 390T660 500Q750 570 840 580T1010 640Q1100 710 1080 900" fill="none" stroke="#e9e3cb" stroke-width="2.5" stroke-dasharray="18 19" opacity=".7"/>
-          <path d="M1150 80q-70 70-35 145t120 85q85 10 110-65t-20-140q-65-70-175-25Z" fill="#456a50"/>
-          <path d="M1180 110q-50 55-20 105t85 20q60-40 20-100t-85-25Z" fill="#7b9163"/>
-          <g fill="#b9a17c" opacity=".95">
-            <path d="M220 125l36-18 33 20-8 30-45 5Z"/><path d="M280 168l30-15 28 17-5 25-42 5Z"/><path d="M350 205l32-17 30 18-8 27-43 4Z"/>
-            <path d="M455 285l34-16 29 18-6 28-45 2Z"/><path d="M520 330l30-14 28 17-5 24-41 4Z"/><path d="M615 415l34-16 29 19-6 26-44 4Z"/>
-            <path d="M710 490l33-15 31 18-7 27-44 4Z"/><path d="M825 535l34-15 28 18-6 27-44 4Z"/>
-          </g>
-          <g fill="#274b3e" opacity=".9">
-            <circle cx="150" cy="500" r="44"/><circle cx="210" cy="560" r="30"/><circle cx="340" cy="530" r="38"/><circle cx="420" cy="600" r="28"/>
-            <circle cx="1330" cy="390" r="48"/><circle cx="1420" cy="455" r="32"/><circle cx="1510" cy="370" r="42"/>
-            <circle cx="1260" cy="760" r="45"/><circle cx="1370" cy="810" r="34"/><circle cx="1490" cy="740" r="48"/>
-          </g>
-          <g fill="#e6d9bb" opacity=".75"><path d="M900 110q45-30 90 0t90 0" fill="none" stroke="#e6d9bb" stroke-width="4"/><path d="M1040 440q50-22 100 0t100 0" fill="none" stroke="#e6d9bb" stroke-width="3"/></g>
-          <path id="drive-route" d="M80 0Q180 100 255 155T390 250Q485 300 530 390T660 500Q750 570 840 580T1010 640Q1100 710 1080 900" fill="none" stroke="none"/>
-          <g id="car-icon">
-            <path d="M-25-10Q-19-17-10-17H12Q21-17 26-8L30 7Q28 14 20 14H-20Q-29 14-30 7Z" fill="#d9272e" stroke="#ffd8d2" stroke-width="2"/>
-            <path d="M-15-10L-9-15H10L17-9L14 0H-14Z" fill="#9dd7df" stroke="#24353b" stroke-width="1.5"/>
-            <path d="M-23-8h7v7h-7M17-8h7v7h-7" fill="#f7f0d7"/>
-            <path d="M-19 10h8m22 0h8" stroke="#111b20" stroke-width="5" stroke-linecap="round"/>
-            <path d="M-9 13h18" stroke="#ffb6a8" stroke-width="2"/>
-          </g>
-          <g opacity=".18" filter="url(#soft)"><ellipse cx="800" cy="450" rx="480" ry="250" fill="#b6e4d7"/></g>
-          <g fill="#d6e8df" opacity=".7"><circle cx="1040" cy="210" r="3"/><circle cx="1090" cy="235" r="2"/><circle cx="990" cy="255" r="2"/><circle cx="1180" cy="530" r="3"/><circle cx="1120" cy="550" r="2"/></g>
-          <g class="animated-car"><use href="#car-icon"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#drive-route"/></animateMotion></use></g>
-        </svg>
-        <div class="scene-vignette"></div>
+        <img class="loading-image" src="./Rote Ferrari-Fahrt an der Adriaküste.png" alt="">
       </div>
-      <div class="loading-topline"><span>AN OPEN WORLD ADVENTURE</span><span>DALMATIAN COAST · CROATIA</span></div>
-      <div class="loading-center">
-        <div class="loading-eyebrow">WELCOME TO THE ADRIATIC</div>
-        <div class="loading-logo">ADRIA <i>BAY</i></div>
-        <div class="loading-rule"><span></span></div>
-        <div class="loading-track"><div></div></div>
-        <div class="loading-text">KÜSTE WIRD GELADEN</div>
-      </div>
-      <div class="loading-bottom"><span>VODICE</span><b>·</b><span>TRIBUNJ</span><b>·</b><span>SRIMA</span><span class="loading-bottom-right">EXPLORE THE COAST</span></div>
     </div>
     <div id="error" class="error-screen hidden">
       <strong>3D konnte nicht gestartet werden.</strong>
