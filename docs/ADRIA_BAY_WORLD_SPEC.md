@@ -36,6 +36,8 @@ Preferred source hierarchy:
 3. On-site/reference photography and user-approved visual references for landmark appearance.
 4. Procedural dressing only after the geographic base is correct.
 
+Implementation note: the browser currently requests the regional OSM geometry at game start through public Overpass endpoints. OSM features are projected into a local metric coordinate system before rendering. If Overpass is unavailable, the game uses a clearly identified offline test area rather than presenting placeholder geometry as the real map.
+
 For OpenStreetMap-derived data, retain the required attribution and comply with the ODbL. Record the data source, retrieval date, licence and any processing steps alongside imported data.
 
 Reference place-centre coordinates (approximate orientation anchors only; not a boundary or surveyed position):
@@ -89,6 +91,6 @@ A phase is not complete just because files were generated or a workflow passed.
 
 ## 7. Current known status (baseline)
 
-The existing repository is a browser-based Three.js greybox prototype and remains the chosen project target. It contains procedural placeholder terrain, approximate roads and simple placeholder buildings/vehicle geometry. It is not yet a faithful real-world map, does not yet contain a genuine Porsche asset, and has not been validated as an Unreal Engine project.
+The existing repository is a browser-based Three.js prototype and remains the chosen project target. A live OSM importer is now implemented for coastline-derived land shapes, real road centerlines, building footprints, woodland/orchard polygons and named places around Vodice, Tribunj and Srima. Its browser runtime and visual output still require checking in the game. Buildings and vegetation remain simplified; terrain heights are approximate and must later be replaced with a suitable DEM. The importer is not yet proof that the final map matches the reference image.
 
 This specification is the agreed target for future work; it does not claim that these features have already been implemented.
