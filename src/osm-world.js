@@ -1143,8 +1143,8 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     drawMinimap,
     update: (time) => ocean.update(time),
     stats: {
-      terrainSource: terrainData.source || 'Copernicus DEM 2021 GLO-90',
-      terrainResolutionMeters: terrainData.resolutionMeters || 90,
+      terrainSource: terrainData.source || 'Mapzen/Skadi SRTM',
+      terrainResolutionMeters: terrainData.resolutionMeters || 30,
       roadSegments: roadCount,
       buildingFootprints: buildingCount,
       coastlinePolygons: landRings.length,
