@@ -340,15 +340,114 @@ function addChurchModel(THREE, item, materials, terrainHeight, batches) {
   collectBatchedModel(group, batches);
 }
 
+function makeSurfaceTexture(THREE, style) {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  let seed = style === 'stone' ? 1847 : (style === 'roof' ? 6421 : 9107);
+  const random = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  if (style === 'stone') {
+    ctx.fillStyle = '#d7c9ad';
+    ctx.fillRect(0, 0, 512, 512);
+    const palette = ['#d3c4a6', '#e1d4bc', '#cbbc9f', '#d9cdb6', '#cfc0a1'];
+    let y = -8;
+    let row = 0;
+    while (y < 520) {
+      const rowHeight = 48 + random() * 22;
+      let x = row % 2 ? -55 : -12;
+      while (x < 520) {
+        const blockWidth = 72 + random() * 78;
+        ctx.fillStyle = palette[Math.floor(random() * palette.length)];
+        ctx.fillRect(x + 2, y + 2, blockWidth - 4, rowHeight - 4);
+        ctx.strokeStyle = 'rgba(95, 78, 56, 0.24)';
+        ctx.lineWidth = 2.4;
+        ctx.strokeRect(x + 2, y + 2, blockWidth - 4, rowHeight - 4);
+        ctx.strokeStyle = 'rgba(255, 247, 225, 0.22)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x + 5, y + 4);
+        ctx.lineTo(x + blockWidth - 7, y + 4);
+        ctx.stroke();
+        x += blockWidth;
+      }
+      y += rowHeight;
+      row++;
+    }
+    for (let i = 0; i < 2600; i++) {
+      const value = random() > 0.5 ? 105 : 245;
+      ctx.fillStyle = 'rgba(' + value + ',' + value + ',' + value + ',0.10)';
+      ctx.fillRect(random() * 512, random() * 512, 1 + random() * 2, 1 + random() * 2);
+    }
+  } else if (style === 'roof') {
+    ctx.fillStyle = '#824333';
+    ctx.fillRect(0, 0, 512, 512);
+    const palette = ['#914a38', '#a45640', '#b5654a', '#8a4333', '#9d513d'];
+    const tileW = 34;
+    const tileH = 29;
+    for (let row = -1; row < 19; row++) {
+      const offset = row % 2 ? tileW / 2 : 0;
+      for (let x = -tileW; x < 540; x += tileW) {
+        const px = x + offset;
+        const py = row * tileH;
+        ctx.fillStyle = palette[Math.floor(random() * palette.length)];
+        ctx.beginPath();
+        ctx.roundRect(px + 1.5, py + 1.5, tileW - 3, tileH - 3, 5);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(57, 28, 22, 0.54)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 194, 151, 0.18)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px + 5, py + 4);
+        ctx.lineTo(px + tileW - 6, py + 4);
+        ctx.stroke();
+      }
+    }
+  } else {
+    ctx.fillStyle = '#694a33';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 260; i++) {
+      const y = random() * 512;
+      ctx.strokeStyle = random() > 0.5 ? 'rgba(37, 22, 14, 0.22)' : 'rgba(222, 181, 127, 0.18)';
+      ctx.lineWidth = 1 + random() * 2;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.bezierCurveTo(150, y - 5 + random() * 10, 340, y - 5 + random() * 10, 512, y);
+      ctx.stroke();
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(style === 'roof' ? 2.6 : 1.9, style === 'stone' ? 1.5 : 2.2);
+  texture.anisotropy = 4;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function makeMaterials(THREE) {
+  const stoneTexture = makeSurfaceTexture(THREE, 'stone');
+  const roofTexture = makeSurfaceTexture(THREE, 'roof');
+  const woodTexture = makeSurfaceTexture(THREE, 'wood');
   return {
-    stone: new THREE.MeshStandardMaterial({ color: 0xd5c8ad, roughness: 0.96 }),
-    stoneDark: new THREE.MeshStandardMaterial({ color: 0x9b8b73, roughness: 0.98 }),
+    stone: new THREE.MeshStandardMaterial({ color: 0xffffff, map: stoneTexture, bumpMap: stoneTexture, bumpScale: 0.035, roughness: 0.98 }),
+    stoneDark: new THREE.MeshStandardMaterial({ color: 0xb2a58f, map: stoneTexture, roughness: 1 }),
     trim: new THREE.MeshStandardMaterial({ color: 0xe8ddc8, roughness: 0.92 }),
-    roof: new THREE.MeshStandardMaterial({ color: 0x98513d, roughness: 0.94 }),
-    roofLight: new THREE.MeshStandardMaterial({ color: 0xb36349, roughness: 0.94 }),
-    roofDark: new THREE.MeshStandardMaterial({ color: 0x754032, roughness: 0.96 }),
-    wood: new THREE.MeshStandardMaterial({ color: 0x634733, roughness: 0.93 }),
+    roof: new THREE.MeshStandardMaterial({ color: 0xffffff, map: roofTexture, bumpMap: roofTexture, bumpScale: 0.018, roughness: 0.94 }),
+    roofLight: new THREE.MeshStandardMaterial({ color: 0xffffff, map: roofTexture, roughness: 0.94 }),
+    roofDark: new THREE.MeshStandardMaterial({ color: 0x754032, map: roofTexture, roughness: 0.96 }),
+    wood: new THREE.MeshStandardMaterial({ color: 0xffffff, map: woodTexture, roughness: 0.93 }),
     shutter: new THREE.MeshStandardMaterial({ color: 0x536b53, roughness: 0.91 }),
     glass: new THREE.MeshStandardMaterial({ color: 0x294650, roughness: 0.22, metalness: 0.16 }),
     iron: new THREE.MeshStandardMaterial({ color: 0x252928, roughness: 0.76, metalness: 0.28 }),
