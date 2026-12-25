@@ -612,6 +612,7 @@ function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.04);
   updateCar(dt);
+  if (osmWorld) osmWorld.update(clock.elapsedTime);
   if (sun && sun.target) {
     sun.position.set(car.position.x - 280, car.position.y + 420, car.position.z - 180);
     sun.target.position.set(car.position.x, car.position.y, car.position.z);
