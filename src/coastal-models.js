@@ -249,12 +249,12 @@ function addTribunjStoneBridge(THREE, element, project, terrainHeight, materials
   for (let i = 0; i <= 42; i++) {
     const t = Math.PI * i / 42;
     const x = -length * 0.5 * Math.cos(t);
-    const y = deckY - 0.82 - 1.95 * Math.sin(t);
+    const y = deckY - 0.82 - 1.30 * Math.sin(t);
     archCurvePoints.push(new THREE.Vector3(x, y, 0));
   }
   const archCurve = new THREE.CatmullRomCurve3(archCurvePoints);
   const arch = new THREE.Mesh(
-    new THREE.TubeGeometry(archCurve, 64, 0.53, 12, false),
+    new THREE.TubeGeometry(archCurve, 64, 0.45, 12, false),
     materials.stone
   );
   arch.castShadow = true;
