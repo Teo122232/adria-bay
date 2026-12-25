@@ -139,6 +139,12 @@ const output = {
   attribution: 'Copernicus DEM 2021 GLO-90; elevation values served by Open-Meteo. https://open-meteo.com/en/docs/elevation-api ; https://doi.org/10.5270/ESA-c5d3d65'
 };
 await fs.writeFile(OUTPUT, JSON.stringify(output));
+await fs.writeFile(
+  'assets/terrain-data-ATTRIBUTION.txt',
+  'Elevation data: Copernicus DEM 2021 GLO-90, served by Open-Meteo Elevation API.\\n' +
+  'Open-Meteo documentation: https://open-meteo.com/en/docs/elevation-api\\n' +
+  'Copernicus DEM DOI: https://doi.org/10.5270/ESA-c5d3d65\\n'
+);
 const minimum = Math.min(...elevation);
 const maximum = Math.max(...elevation);
 console.log('Wrote ' + OUTPUT + ' (' + WIDTH + ' x ' + HEIGHT + '), elevation range ' + minimum.toFixed(1) + ' m to ' + maximum.toFixed(1) + ' m.');
