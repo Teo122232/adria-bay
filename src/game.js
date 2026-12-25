@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 
 const root = document.getElementById('game-root');
 const loading = document.getElementById('loading');
@@ -954,6 +955,37 @@ for (const side of [-1, 1]) {
   hoodPin.position.set(side * 0.72, 1.145, 1.26);
   car.add(hoodPin);
 }
+
+// ADRIA BAY TEST CAR: load the supplied Ferrari LaFerrari GLB when the asset is present.
+// Attribution from the GLB metadata: SC (Sketchfab: srineshchethiya), CC BY 4.0.
+// Keep the procedural coupe as a fallback if the model file has not been uploaded yet.
+const ferrariLoader = new GLTFLoader();
+ferrariLoader.load(
+  './assets/ferrari-laferrari.glb',
+  (gltf) => {
+    const model = gltf.scene;
+    model.updateMatrixWorld(true);
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    const center = bounds.getCenter(new THREE.Vector3());
+    const targetLength = 4.5;
+    const scale = targetLength / Math.max(size.z, 0.001);
+    model.scale.setScalar(scale);
+    model.position.set(-center.x * scale, -bounds.min.y * scale, -center.z * scale);
+    model.traverse((object) => {
+      if (object.isMesh) {
+        object.castShadow = true;
+        object.receiveShadow = true;
+      }
+    });
+    car.clear();
+    car.add(model);
+    car.name = 'Ferrari LaFerrari';
+    console.info('ADRIA BAY: Ferrari LaFerrari GLB loaded.');
+  },
+  undefined,
+  (error) => console.warn('ADRIA BAY: Ferrari model not loaded; using fallback car.', error)
+);
 
 const startPosition = new THREE.Vector3(-180, 0, -85);
 let heading = Math.PI * 0.43;
