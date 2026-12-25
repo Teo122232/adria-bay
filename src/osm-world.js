@@ -545,6 +545,60 @@ function sampleVegetation(polygons, spacing, cap, seedBase) {
   return result;
 }
 
+function makeMarinaYachts(THREE, scene, polygons, isLand) {
+  const candidates = sampleVegetation(polygons, 22, 72, 20261225)
+    .filter(p => !isLand(p))
+    .slice(0, 42);
+  if (!candidates.length) return 0;
+
+  const count = candidates.length;
+  const hullGeometry = new THREE.CapsuleGeometry(1, 3.3, 4, 8);
+  hullGeometry.rotateX(Math.PI / 2);
+  const deckGeometry = new THREE.BoxGeometry(1.65, 0.1, 5.25);
+  const cabinGeometry = new THREE.BoxGeometry(1.42, 0.9, 2.45);
+  const bridgeGeometry = new THREE.BoxGeometry(1.35, 0.12, 1.6);
+  const glassGeometry = new THREE.BoxGeometry(1.18, 0.42, 0.06);
+  const hullMaterial = new THREE.MeshStandardMaterial({ color: 0xf0eee4, roughness: 0.34, metalness: 0.12 });
+  const deckMaterial = new THREE.MeshStandardMaterial({ color: 0xb28b62, roughness: 0.72 });
+  const cabinMaterial = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.5 });
+  const glassMaterial = new THREE.MeshStandardMaterial({ color: 0x254652, roughness: 0.16, metalness: 0.2 });
+  const hulls = new THREE.InstancedMesh(hullGeometry, hullMaterial, count);
+  const decks = new THREE.InstancedMesh(deckGeometry, deckMaterial, count);
+  const cabins = new THREE.InstancedMesh(cabinGeometry, cabinMaterial, count);
+  const bridges = new THREE.InstancedMesh(bridgeGeometry, cabinMaterial, count);
+  const windows = new THREE.InstancedMesh(glassGeometry, glassMaterial, count);
+  const dummy = new THREE.Object3D();
+
+  candidates.forEach((p, index) => {
+    const yaw = p.rotation || 0;
+    const set = (mesh, y, sx, sy, sz, zOffset = 0) => {
+      dummy.position.set(p.x, y, p.z + zOffset);
+      dummy.rotation.set(0, yaw, 0);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(index, dummy.matrix);
+    };
+    set(hulls, -1.08, 0.9, 0.34, 1.22);
+    set(decks, -0.73, 1, 1, 1, 0.05);
+    set(cabins, -0.16, 1, 1, 1, -0.25);
+    set(bridges, 0.39, 1, 1, 1, -0.15);
+    set(windows, -0.1, 1, 1, 1, 0.98);
+  });
+
+  for (const mesh of [hulls, decks, cabins, bridges, windows]) {
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+  hulls.name = 'Marina motor yacht hulls';
+  decks.name = 'Marina yacht teak decks';
+  cabins.name = 'Marina yacht cabins';
+  bridges.name = 'Marina yacht flybridges';
+  windows.name = 'Marina yacht windows';
+  return count;
+}
+
 function getHighwayWidth(type) {
   const widths = {
     motorway: 10, trunk: 8.5, primary: 7.5, secondary: 6.5, tertiary: 5.6,
@@ -760,6 +814,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   onProgress('Wälder und Olivenhaine werden bepflanzt');
   const vegetationPolygons = [];
   const orchardPolygons = [];
+  const marinaPolygons = [];
   const beachElements = [];
   for (const el of elements) {
     if (el.type !== 'way' || !el.tags) continue;
@@ -777,6 +832,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     };
     if (tags.landuse === 'forest' || tags.natural === 'wood') vegetationPolygons.push(polygon);
     if (tags.landuse === 'orchard' || tags.landuse === 'vineyard') orchardPolygons.push(polygon);
+    if (tags.leisure === 'marina' || tags.landuse === 'harbour') marinaPolygons.push(polygon);
     if (tags.natural === 'beach' || tags.natural === 'sand') beachElements.push(ring);
   }
   vegetationPolygons.sort((a, b) =>
@@ -795,6 +851,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
   const olivePoints = sampleVegetation(orchardPolygons, 16, 1600, 802);
   const treeCount = makeTreeInstances(THREE, scene, pinePoints, terrainHeight, 'pine');
   const oliveCount = makeTreeInstances(THREE, scene, olivePoints, terrainHeight, 'olive');
+  const yachtCount = makeMarinaYachts(THREE, scene, marinaPolygons, isLand);
 
   onProgress('Orte und Orientierungspunkte werden markiert');
   const townSpecs = [
@@ -898,7 +955,8 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
       buildingFootprints: buildingCount,
       coastlinePolygons: landRings.length,
       trees: treeCount + oliveCount,
-      piers: pierCount
+      piers: pierCount,
+      yachts: yachtCount
     }
   };
 }
