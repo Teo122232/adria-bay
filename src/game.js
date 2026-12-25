@@ -6,6 +6,35 @@ const root = document.getElementById('game-root');
 const loading = document.getElementById('loading');
 const errorPanel = document.getElementById('error');
 const errorMessage = document.getElementById('error-message');
+const loadingText = document.getElementById('loading-text');
+const loadingPercent = document.getElementById('loading-percent');
+const loadingFill = document.getElementById('loading-progress-fill');
+const loadingTrack = document.querySelector('.loading-progress-track');
+
+function updateLoadingProgress(percent, message) {
+  const value = Math.max(0, Math.min(100, Math.round(percent)));
+  if (loadingFill) loadingFill.style.width = value + '%';
+  if (loadingPercent) loadingPercent.textContent = value + '%';
+  if (loadingTrack) loadingTrack.setAttribute('aria-valuenow', String(value));
+  if (message && loadingText) loadingText.textContent = message.toUpperCase();
+}
+
+function loadingStage(message) {
+  const stages = [
+    ['Vorbereitete OpenStreetMap-Daten', 8],
+    ['Küstenlinien und Straßen', 24],
+    ['Copernicus-Höhendaten', 34],
+    ['Copernicus-Höhengelände', 46],
+    ['Adria-Wasser', 54],
+    ['Straßen und Wege', 63],
+    ['Dalmatinische Häuser', 70],
+    ['Gebäudegrundrisse', 78],
+    ['Wälder und Olivenhaine', 88],
+    ['Orte und Orientierungspunkte', 94]
+  ];
+  const stage = stages.find(([label]) => message.includes(label));
+  if (stage) updateLoadingProgress(stage[1], message);
+}
 
 let renderer;
 try {
@@ -89,23 +118,29 @@ function addBox(parent, name, x, y, z, sx, sy, sz, material, castShadow = true) 
 }
 
 let osmWorld = null;
-const loadingText = document.querySelector('.loading-text');
+updateLoadingProgress(3, 'ADRIA BAY WIRD VORBEREITET');
+const loadingArtwork = document.querySelector('.loading-image');
+if (loadingArtwork && !loadingArtwork.complete) {
+  await new Promise(resolve => {
+    loadingArtwork.addEventListener('load', resolve, { once: true });
+    loadingArtwork.addEventListener('error', resolve, { once: true });
+  });
+}
+updateLoadingProgress(6, 'KARTEN UND GELÄNDE WERDEN GELADEN');
 
 try {
   osmWorld = await loadOsmWorld({
     THREE,
     scene,
     materials,
-    onProgress: (message) => {
-      if (loadingText) loadingText.textContent = message.toUpperCase();
-    }
+    onProgress: (message) => loadingStage(message)
   });
   console.info('ADRIA BAY: OpenStreetMap world loaded.', osmWorld.stats);
   const livePill = document.querySelector('.live-pill');
   if (livePill) livePill.innerHTML = '<span></span> OPENSTREETMAP WORLD';
 } catch (error) {
   console.error('ADRIA BAY: OpenStreetMap world could not be loaded.', error);
-  if (loadingText) loadingText.textContent = 'KARTENDATEN NICHT ERREICHBAR · TESTGEBIET';
+  updateLoadingProgress(91, 'OFFLINE-TESTGEBIET WIRD VORBEREITET');
   const livePill = document.querySelector('.live-pill');
   if (livePill) livePill.textContent = 'OSM OFFLINE · TESTGEBIET';
 
@@ -642,6 +677,8 @@ window.addEventListener('resize', () => {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
 });
 
+updateLoadingProgress(97, 'FAHRZEUG UND KAMERAS WERDEN VORBEREITET');
 drawMiniMap();
 animate();
-setTimeout(() => loading.classList.add('done'), 700);
+updateLoadingProgress(100, 'ADRIA BAY IST BEREIT');
+setTimeout(() => loading.classList.add('done'), 550);
