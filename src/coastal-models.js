@@ -228,6 +228,71 @@ function addDetailedHouse(THREE, item, materials, terrainHeight, batches) {
   collectBatchedModel(group, batches);
 }
 
+function addTribunjStoneBridge(THREE, element, project, terrainHeight, materials, batches) {
+  const points = element.geometry.map(point => project(point.lat, point.lon));
+  if (points.length < 2) return false;
+  const start = points[0];
+  const end = points[points.length - 1];
+  const dx = end.x - start.x;
+  const dz = end.z - start.z;
+  const length = Math.hypot(dx, dz);
+  if (length < 12 || length > 45) return false;
+
+  const center = { x: (start.x + end.x) / 2, z: (start.z + end.z) / 2 };
+  const group = new THREE.Group();
+  group.position.set(center.x, terrainHeight(center.x, center.z), center.z);
+  group.rotation.y = Math.atan2(-dz, dx);
+
+  const width = 4.6;
+  const deckY = 2.55;
+  const archCurvePoints = [];
+  for (let i = 0; i <= 42; i++) {
+    const t = Math.PI * i / 42;
+    const x = -length * 0.5 * Math.cos(t);
+    const y = deckY - 0.82 - 1.95 * Math.sin(t);
+    archCurvePoints.push(new THREE.Vector3(x, y, 0));
+  }
+  const archCurve = new THREE.CatmullRomCurve3(archCurvePoints);
+  const arch = new THREE.Mesh(
+    new THREE.TubeGeometry(archCurve, 64, 0.53, 12, false),
+    materials.stone
+  );
+  arch.castShadow = true;
+  arch.receiveShadow = true;
+  group.add(arch);
+
+  addBox(THREE, group, materials.stone, length, 0.70, width, 0, deckY, 0);
+  addBox(THREE, group, materials.stoneDark, 2.6, 2.5, width + 0.35, -length * 0.5 + 0.8, deckY - 1.16, 0);
+  addBox(THREE, group, materials.stoneDark, 2.6, 2.5, width + 0.35, length * 0.5 - 0.8, deckY - 1.16, 0);
+
+  for (const side of [-1, 1]) {
+    const railZ = side * (width / 2 - 0.25);
+    addBox(THREE, group, materials.stone, length - 1.2, 0.88, 0.48, 0, deckY + 0.74, railZ);
+    addBox(THREE, group, materials.trim, length - 1.0, 0.18, 0.66, 0, deckY + 1.27, railZ);
+    for (let i = -4; i <= 4; i++) {
+      const x = i * (length - 4) / 8;
+      addBox(THREE, group, materials.stoneDark, 0.22, 0.32, 0.55, x, deckY + 0.55, railZ);
+    }
+  }
+
+  // Subtle cobble bands across the deck make it read as a walkable old stone bridge.
+  const tileCount = Math.max(12, Math.floor(length / 1.05));
+  for (let i = 0; i < tileCount; i++) {
+    const x = -length / 2 + (i + 0.5) * length / tileCount;
+    for (const lane of [-1, 1]) {
+      addBox(
+        THREE, group, i % 3 === 0 ? materials.stoneDark : materials.trim,
+        length / tileCount - 0.08, 0.045, 1.55,
+        x, deckY + 0.38, lane * 0.78
+      );
+    }
+  }
+
+  // The bridge keeps its real OSM alignment; its model is assembled in local metres.
+  collectBatchedModel(group, batches);
+  return true;
+}
+
 function addClockFace(THREE, group, materials, x, y, z, side) {
   const face = new THREE.Mesh(
     new THREE.CylinderGeometry(0.74, 0.74, 0.13, 24),
@@ -538,6 +603,17 @@ export function addDalmatianArchitecture({ THREE, scene, elements, project, terr
     excludedBuildingIds.add(item.element.id);
   }
 
+  let bridgeCount = 0;
+  const bridgeElement = elements.find(element =>
+    element.type === 'way' &&
+    element.tags?.bridge === 'yes' &&
+    (element.tags?.['bridge:name'] === 'Vanka sela most' ||
+      (element.tags?.highway === 'pedestrian' && element.geometry?.length === 2))
+  );
+  if (bridgeElement && addTribunjStoneBridge(THREE, bridgeElement, project, terrainHeight, materials, batches)) {
+    bridgeCount = 1;
+  }
+
   let churchCount = 0;
   const churches = elements
     .filter(element =>
@@ -565,6 +641,7 @@ export function addDalmatianArchitecture({ THREE, scene, elements, project, terr
     excludedBuildingIds,
     houseCount: chosenHouses.length,
     churchCount,
+    bridgeCount,
     mergedMeshes
   };
 }
