@@ -26,14 +26,17 @@ Touch controls are also included for smaller screens.
 - An OpenStreetMap importer that requests real coastline, roads, building footprints, woodland/orchard polygons and named places for the Vodice–Tribunj–Srima area at game start.
 - Coastline-derived land shapes and road surfaces built from projected geographic coordinates.
 - Simplified 3D building masses generated from real OSM building footprints.
-- Instanced Mediterranean pine and olive-tree placeholders placed from mapped woodland and orchard areas where available.
+- Detailed Dalmatian stone houses with tiled gable roofs, shutters, doors, windows and balconies, fitted to selected real OSM footprints in Tribunj, Vodice and Srima.
+- Church models with raised bell towers, clock faces, bell openings and crosses at mapped church footprints.
+- Layered Mediterranean stone-pine crowns and clustered silver-green olive-tree canopies, instanced from mapped woodland and orchard areas.
+- Detailed motor-yacht models with tapered hulls, teak decks, panoramic cabin windows and flybridges in mapped marina waters.
 - A minimap drawn from the imported coastline and roads, plus the OpenStreetMap attribution notice.
 - A temporary test-area fallback if all Overpass endpoints are unavailable.
 - The player car and arcade-style driving controls remain a prototype.
 
 ## What this is — and is not
 
-This is the **first browser-playable greybox**, not a finished open-world game. The map importer uses real OSM coastline, road and building geometry, but its buildings are simplified extrusions and the vegetation is procedural. Terrain relief is currently an approximate visual base, not a measured elevation/DEM import; exact ground heights, detailed landmark models, high-quality textures and a visual comparison against the user's reference map are still outstanding. Driving currently has simple arcade movement and a land-boundary check; it does not yet include realistic vehicle physics, detailed road collision, traffic, pedestrians, missions, save data or the empire-building systems.
+This is the **first browser-playable greybox**, not a finished open-world game. The map importer uses real OSM coastline, road and building geometry. The first detailed architecture, trees and yachts are game-native Three.js models fitted to mapped locations; they are custom stylized models, not photogrammetry or imported Meshy exports. Terrain relief is currently an approximate visual base, not a measured elevation/DEM import; exact ground heights, landmark-specific accuracy, high-quality texture maps and a visual comparison against the user's reference map are still outstanding. Driving currently has simple arcade movement and a land-boundary check; it does not yet include realistic vehicle physics, detailed road collision, traffic, pedestrians, missions, save data or the empire-building systems.
 
 The separately generated Meshy house and yacht previews are not imported into this browser build. Their export files are not in the repository, so the browser prototype uses its own temporary geometry for now.
 
