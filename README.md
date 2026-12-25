@@ -25,7 +25,7 @@ Touch controls are also included for smaller screens.
 
 - A build-time OpenStreetMap snapshot containing real coastline, roads, building footprints, woodland/orchard polygons and named places for the Vodice–Tribunj–Srima area.
 - Coastline-derived land shapes and road surfaces built from projected geographic coordinates.
-- A real Copernicus DEM 2021 GLO-90 elevation grid (about 90 m native resolution), sampled and interpolated into a denser 3D terrain mesh with varied coastal hills and slopes.
+- A Mapzen/Skadi SRTM HGT elevation tile covering the whole region (about 1 arc-second grid spacing, approximately 30 m), sampled and interpolated into a denser 3D terrain mesh with varied coastal hills and slopes.
 - An animated Adriatic water surface with moving wave shapes, subtle sea-colour variation, sun glints and shoreline highlights.
 - Simplified 3D building masses generated from real OSM building footprints.
 - Detailed Dalmatian stone houses with tiled gable roofs, shutters, doors, windows and balconies, fitted to selected real OSM footprints in Tribunj, Vodice and Srima.
@@ -39,7 +39,7 @@ Touch controls are also included for smaller screens.
 
 ## What this is — and is not
 
-This is the **first browser-playable greybox**, not a finished open-world game. The map uses real OSM coastline, road and building geometry. Terrain heights now come from the Copernicus DEM 2021 GLO-90 dataset through the Open-Meteo Elevation API; its native source resolution is about 90 m, so the denser game mesh is interpolated and does not add finer source detail. The water is a custom animated shader, not a fluid simulation. The first detailed architecture, the mapped Tribunj stone bridge, trees and yachts are game-native Three.js models fitted to mapped locations; they are custom stylized models, not photogrammetry or imported Meshy exports. Exact road-surface grading, highly detailed landmark models and a visual comparison against the user's reference map are still outstanding. Driving currently has simple arcade movement and a land-boundary check; it does not yet include realistic vehicle physics, detailed road collision, traffic, pedestrians, missions, save data or the empire-building systems.
+This is the **first browser-playable greybox**, not a finished open-world game. The map uses real OSM coastline, road and building geometry. Terrain heights now come from a public Mapzen/Skadi SRTM HGT tile; its grid spacing is about 1 arc-second (roughly 30 m), although the underlying source data can vary by location. The denser game mesh is interpolated and does not add finer source detail. The water is a custom animated shader, not a fluid simulation. The first detailed architecture, the mapped Tribunj stone bridge, trees and yachts are game-native Three.js models fitted to mapped locations; they are custom stylized models, not photogrammetry or imported Meshy exports. Exact road-surface grading, highly detailed landmark models and a visual comparison against the user's reference map are still outstanding. Driving currently has simple arcade movement and a land-boundary check; it does not yet include realistic vehicle physics, detailed road collision, traffic, pedestrians, missions, save data or the empire-building systems.
 
 The separately generated Meshy house and yacht previews are not imported into this browser build. Their export files are not in the repository, so the browser prototype uses its own temporary geometry for now.
 
@@ -48,7 +48,7 @@ The separately generated Meshy house and yacht previews are not imported into th
 - HTML and CSS for the game shell and HUD.
 - JavaScript ES modules and Three.js loaded from jsDelivr.
 - OpenStreetMap data is collected at build time through public Overpass API services (no API key).
-- Terrain elevations use Copernicus DEM 2021 GLO-90 via the Open-Meteo Elevation API.
+- Terrain elevations use the public Mapzen/Skadi SRTM HGT tile for the N43E015 area.
 - Map projection uses WGS84 / UTM zone 33N with a local origin.
 - OpenStreetMap attribution and Open-Meteo / Copernicus DEM source links are displayed in the game.
 - GitHub Actions and GitHub Pages for static hosting.
