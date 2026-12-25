@@ -866,7 +866,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     const hillA = 24 * Math.exp(-(((x + 1750) / 1900) ** 2 + ((z - 1850) / 1250) ** 2));
     const hillB = 17 * Math.exp(-(((x - 1250) / 2200) ** 2 + ((z - 2250) / 1450) ** 2));
     const lowRelief = 1.15 * Math.sin(x * 0.0011) * Math.cos(z * 0.0013);
-    return 1.4 + hillA + hillB + lowRelief;
+    return 0.2 + hillA + hillB + lowRelief;
   };
 
   onProgress('Landflächen und Küsten werden aufgebaut');
@@ -875,7 +875,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     materials.sea
   );
   sea.rotation.x = -Math.PI / 2;
-  sea.position.set((bounds.minX + bounds.maxX) / 2, -1.5, (bounds.minZ + bounds.maxZ) / 2);
+  sea.position.set((bounds.minX + bounds.maxX) / 2, 0, (bounds.minZ + bounds.maxZ) / 2);
   sea.name = 'Adriatic Sea';
   scene.add(sea);
 
