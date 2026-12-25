@@ -458,7 +458,7 @@ function createRoadGeometry(THREE, points, width, heightAt) {
     const sideX = -dz / len;
     const sideZ = dx / len;
     const p = points[i];
-    const y = heightAt(p.x, p.z) + 0.35;
+    const y = heightAt(p.x, p.z) + 0.14;
     vertices.push(
       p.x + sideX * width / 2, y, p.z + sideZ * width / 2,
       p.x - sideX * width / 2, y, p.z - sideZ * width / 2
@@ -883,7 +883,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
 
   const coastMaterial = new THREE.LineBasicMaterial({ color: 0xd5c49a, transparent: true, opacity: 0.92 });
   for (const ring of landRings) {
-    const points = ring.map(p => new THREE.Vector3(p.x, terrainHeight(p.x, p.z) + 0.45, p.z));
+    const points = ring.map(p => new THREE.Vector3(p.x, terrainHeight(p.x, p.z) + 0.10, p.z));
     points.push(points[0]);
     const lineGeometry = new THREE.BufferGeometry().setFromPoints(points);
     const line = new THREE.Line(lineGeometry, coastMaterial);
@@ -1055,7 +1055,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     (a.bounds.maxX - a.bounds.minX) * (a.bounds.maxZ - a.bounds.minZ)
   );
   for (const ring of beachElements.slice(0, 80)) {
-    makePolygonOverlay(THREE, scene, ring, 0xd8c496, 0.96, 'OpenStreetMap beach / sand area', terrainHeight, 0.32);
+    makePolygonOverlay(THREE, scene, ring, 0xd8c496, 0.96, 'OpenStreetMap beach / sand area', terrainHeight, 0.10);
   }
 
   const pinePoints = sampleVegetation(vegetationPolygons, 30, 4300, 438);
