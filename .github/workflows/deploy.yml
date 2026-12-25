@@ -31,7 +31,9 @@ jobs:
           test -s index.html
           test -s style.css
           test -s src/game.js
+          test -s src/osm-world.js
           node --check src/game.js
+          node --check src/osm-world.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
