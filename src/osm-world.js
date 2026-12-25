@@ -856,7 +856,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     const centroid = ring.reduce((acc, p) => ({ x: acc.x + p.x / ring.length, z: acc.z + p.z / ring.length }), { x: 0, z: 0 });
     const wallIndex = (item.el.id || buildingCount) % wallMaterials.length;
     const roofIndex = (item.el.id || buildingCount) % roofMaterials.length;
-    geometry.translate(centroid.x, terrainHeight(centroid.x, centroid.z), centroid.z);
+    geometry.translate(0, terrainHeight(centroid.x, centroid.z), 0);
     buildingBatches[wallIndex * roofMaterials.length + roofIndex].push(geometry);
     buildingCount++;
   }
