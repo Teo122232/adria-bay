@@ -83,7 +83,16 @@ jobs:
           Retrieved by the ADRIA BAY GitHub Actions build from the public Overpass API.
           Geographic extent: Tribunj, Vodice and Srima, Croatia.
           EOF
-      - name: Build Copernicus terrain heightmap
+      - name: Download Mapzen SRTM terrain tile
+        run: |
+          if ! curl --fail --location --retry 3 --retry-delay 4 --max-time 180 \
+            "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N43/N43E015.hgt.gz" \
+            --output /tmp/N43E015.hgt.gz; then
+            echo "Mapzen terrain tile could not be fetched; the terrain script will try the last published grid."
+            rm -f /tmp/N43E015.hgt.gz
+          fi
+
+      - name: Build SRTM terrain heightmap
         run: |
           node scripts/build-terrain.mjs
 
