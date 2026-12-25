@@ -141,9 +141,9 @@ const output = {
 await fs.writeFile(OUTPUT, JSON.stringify(output));
 await fs.writeFile(
   'assets/terrain-data-ATTRIBUTION.txt',
-  'Elevation data: Copernicus DEM 2021 GLO-90, served by Open-Meteo Elevation API.\\n' +
-  'Open-Meteo documentation: https://open-meteo.com/en/docs/elevation-api\\n' +
-  'Copernicus DEM DOI: https://doi.org/10.5270/ESA-c5d3d65\\n'
+  'Elevation data: Copernicus DEM 2021 GLO-90, served by Open-Meteo Elevation API.\n' +
+  'Open-Meteo documentation: https://open-meteo.com/en/docs/elevation-api\n' +
+  'Copernicus DEM DOI: https://doi.org/10.5270/ESA-c5d3d65\n'
 );
 const minimum = Math.min(...elevation);
 const maximum = Math.max(...elevation);
