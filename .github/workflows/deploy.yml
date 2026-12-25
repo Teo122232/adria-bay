@@ -71,6 +71,10 @@ jobs:
           Retrieved by the ADRIA BAY GitHub Actions build from the public Overpass API.
           Geographic extent: Tribunj, Vodice and Srima, Croatia.
           EOF
+      - name: Build Copernicus terrain heightmap
+        run: |
+          node scripts/build-terrain.mjs
+
       - name: Validate browser game source
         run: |
           test -s index.html
@@ -78,10 +82,13 @@ jobs:
           test -s src/game.js
           test -s src/osm-world.js
           test -s src/coastal-models.js
+          test -s scripts/build-terrain.mjs
           test -s assets/osm-data.json
+          test -s assets/terrain-data.json
           node --check src/game.js
           node --check src/osm-world.js
           node --check src/coastal-models.js
+          node --check scripts/build-terrain.mjs
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
