@@ -1169,6 +1169,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
       yachts: yachtCount,
       detailedHouses: architecture.houseCount,
       detailedChurches: architecture.churchCount,
+      detailedBridges: architecture.bridgeCount,
       architectureMeshes: architecture.mergedMeshes
     }
   };
