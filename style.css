@@ -95,3 +95,33 @@ kbd { min-width: 22px; padding: 4px 5px; text-align: center; color: white; borde
 @media (max-width: 700px) {
   .map-attribution { left: 12px; bottom: 87px; font-size: 7px; padding: 5px 7px; }
 }
+
+
+/* Cinematic ADRIA BAY loading screen */
+.loading-screen { overflow:hidden; isolation:isolate; justify-content:stretch; align-items:stretch; background:#082c37; color:#f4f4e9; }
+.loading-scene { position:absolute; inset:0; overflow:hidden; }
+.coast-art { width:100%; height:100%; display:block; transform:scale(1.04); animation:coast-drift 22s ease-in-out infinite alternate; }
+.scene-vignette { position:absolute; inset:0; background:linear-gradient(180deg,rgba(2,20,28,.54),transparent 25%,transparent 62%,rgba(2,20,28,.74)),linear-gradient(90deg,rgba(2,20,28,.24),transparent 45%,rgba(2,20,28,.12)); }
+.loading-topline,.loading-bottom { position:absolute; z-index:2; left:5vw; right:5vw; display:flex; align-items:center; justify-content:space-between; color:rgba(237,245,232,.78); font-size:10px; letter-spacing:.24em; }
+.loading-topline { top:34px; }
+.loading-bottom { bottom:30px; justify-content:flex-start; gap:13px; font-size:10px; }
+.loading-bottom b { color:#78d5c7; font-weight:400; }
+.loading-bottom-right { margin-left:auto; }
+.loading-center { position:absolute; z-index:2; left:50%; top:50%; width:min(440px,86vw); transform:translate(-50%,-50%); text-align:center; padding:34px 26px 30px; background:rgba(3,25,33,.42); border:1px solid rgba(232,246,237,.18); backdrop-filter:blur(8px); box-shadow:0 20px 70px rgba(0,0,0,.18); }
+.loading-eyebrow { color:#9bd9cb; font-size:9px; letter-spacing:.34em; margin-bottom:13px; }
+.loading-logo { font:700 clamp(34px,5.5vw,58px) 'Space Grotesk',sans-serif; letter-spacing:.18em; color:#fff9e9; text-shadow:0 5px 25px rgba(0,0,0,.24); }
+.loading-logo i { color:#8ee0d1; font-style:normal; }
+.loading-rule { height:1px; width:54px; margin:17px auto 20px; background:#8ee0d1; }
+.loading-rule span { display:block; height:1px; width:100%; box-shadow:0 0 14px #8ee0d1; }
+.loading-track { margin:0 auto; width:min(230px,70%); height:2px; background:rgba(255,255,255,.25); overflow:hidden; }
+.loading-track div { width:36%; height:100%; background:#8ee0d1; box-shadow:0 0 12px #8ee0d1; animation:load 1.35s ease-in-out infinite alternate; }
+.loading-text { margin-top:12px; color:rgba(238,246,237,.8); font-size:9px; letter-spacing:.24em; }
+.animated-car { filter:drop-shadow(0 4px 7px rgba(0,0,0,.65)); }
+@keyframes coast-drift { from { transform:scale(1.04) translate3d(-.5%,.3%,0); } to { transform:scale(1.12) translate3d(.7%,-.4%,0); } }
+@media(max-width:700px) {
+ .loading-topline { top:20px; left:18px; right:18px; font-size:7px; letter-spacing:.14em; }
+ .loading-bottom { left:18px; right:18px; bottom:18px; gap:7px; font-size:7px; letter-spacing:.12em; }
+ .loading-bottom-right { display:none; }
+ .loading-center { padding:25px 12px 23px; }
+ .loading-eyebrow { font-size:7px; letter-spacing:.22em; }
+}
