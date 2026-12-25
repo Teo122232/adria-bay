@@ -685,59 +685,119 @@ function sampleVegetation(polygons, spacing, cap, seedBase) {
 }
 
 function makeMarinaYachts(THREE, scene, polygons, isLand) {
-  const candidates = sampleVegetation(polygons, 22, 72, 20261225)
+  const candidates = sampleVegetation(polygons, 28, 54, 20261225)
     .filter(p => !isLand(p))
-    .slice(0, 42);
+    .slice(0, 30);
   if (!candidates.length) return 0;
 
+  // A tapered multi-section hull, with a narrow bow and fuller stern shoulders.
+  const sections = [
+    { z: -4.75, width: 0.12, bottom: -0.72, deck: -0.02 },
+    { z: -4.10, width: 0.72, bottom: -0.82, deck: 0.03 },
+    { z: -3.15, width: 1.13, bottom: -0.88, deck: 0.08 },
+    { z: -1.65, width: 1.42, bottom: -0.90, deck: 0.12 },
+    { z: 0.25, width: 1.48, bottom: -0.88, deck: 0.16 },
+    { z: 2.15, width: 1.30, bottom: -0.75, deck: 0.18 },
+    { z: 3.55, width: 0.88, bottom: -0.58, deck: 0.15 },
+    { z: 4.65, width: 0.18, bottom: -0.35, deck: 0.10 }
+  ];
+  const profile = [
+    [-1, 0.70], [-0.82, 0.22], [0, 0], [0.82, 0.22], [1, 0.70], [0, 1]
+  ];
+  const vertices = [];
+  const indices = [];
+  for (const section of sections) {
+    for (const [px, py] of profile) {
+      vertices.push(
+        px * section.width,
+        section.bottom + (section.deck - section.bottom) * py,
+        section.z
+      );
+    }
+  }
+  const stride = profile.length;
+  for (let section = 0; section < sections.length - 1; section++) {
+    for (let j = 0; j < stride; j++) {
+      const a = section * stride + j;
+      const b = section * stride + (j + 1) % stride;
+      const d = (section + 1) * stride + (j + 1) % stride;
+      const e = (section + 1) * stride + j;
+      indices.push(a, b, e, b, d, e);
+    }
+  }
+  const hullGeometry = new THREE.BufferGeometry();
+  hullGeometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  hullGeometry.setIndex(indices);
+  hullGeometry.computeVertexNormals();
+
   const count = candidates.length;
-  const hullGeometry = new THREE.CapsuleGeometry(1, 3.3, 4, 8);
-  hullGeometry.rotateX(Math.PI / 2);
-  const deckGeometry = new THREE.BoxGeometry(1.65, 0.1, 5.25);
-  const cabinGeometry = new THREE.BoxGeometry(1.42, 0.9, 2.45);
-  const bridgeGeometry = new THREE.BoxGeometry(1.35, 0.12, 1.6);
-  const glassGeometry = new THREE.BoxGeometry(1.18, 0.42, 0.06);
-  const hullMaterial = new THREE.MeshStandardMaterial({ color: 0xf0eee4, roughness: 0.34, metalness: 0.12 });
-  const deckMaterial = new THREE.MeshStandardMaterial({ color: 0xb28b62, roughness: 0.72 });
-  const cabinMaterial = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.5 });
-  const glassMaterial = new THREE.MeshStandardMaterial({ color: 0x254652, roughness: 0.16, metalness: 0.2 });
+  const hullMaterial = new THREE.MeshStandardMaterial({
+    color: 0xf2f0e8, roughness: 0.32, metalness: 0.12, side: THREE.DoubleSide
+  });
+  const stripeMaterial = new THREE.MeshStandardMaterial({ color: 0x183a50, roughness: 0.44, metalness: 0.16 });
+  const teakMaterial = new THREE.MeshStandardMaterial({ color: 0x9b7650, roughness: 0.88 });
+  const cabinMaterial = new THREE.MeshStandardMaterial({ color: 0xe9e5d9, roughness: 0.54 });
+  const glassMaterial = new THREE.MeshStandardMaterial({ color: 0x1e3b48, roughness: 0.18, metalness: 0.2 });
+  const trimMaterial = new THREE.MeshStandardMaterial({ color: 0xc3c5bf, roughness: 0.3, metalness: 0.72 });
+  const darkMaterial = new THREE.MeshStandardMaterial({ color: 0x1b262a, roughness: 0.5, metalness: 0.3 });
+
   const hulls = new THREE.InstancedMesh(hullGeometry, hullMaterial, count);
-  const decks = new THREE.InstancedMesh(deckGeometry, deckMaterial, count);
-  const cabins = new THREE.InstancedMesh(cabinGeometry, cabinMaterial, count);
-  const bridges = new THREE.InstancedMesh(bridgeGeometry, cabinMaterial, count);
-  const windows = new THREE.InstancedMesh(glassGeometry, glassMaterial, count);
+  const decks = new THREE.InstancedMesh(new THREE.BoxGeometry(2.72, 0.12, 8.15), teakMaterial, count);
+  const sideStripes = new THREE.InstancedMesh(new THREE.BoxGeometry(0.08, 0.22, 7.1), stripeMaterial, count * 2);
+  const cabins = new THREE.InstancedMesh(new THREE.BoxGeometry(2.25, 1.25, 2.85), cabinMaterial, count);
+  const sideWindows = new THREE.InstancedMesh(new THREE.BoxGeometry(0.075, 0.54, 2.2), glassMaterial, count * 2);
+  const frontGlass = new THREE.InstancedMesh(new THREE.BoxGeometry(2.05, 0.65, 0.10), glassMaterial, count);
+  const flybridges = new THREE.InstancedMesh(new THREE.BoxGeometry(2.45, 0.12, 2.85), cabinMaterial, count);
+  const bridgeCanopies = new THREE.InstancedMesh(new THREE.BoxGeometry(2.55, 0.16, 2.5), cabinMaterial, count);
+  const swimPlatforms = new THREE.InstancedMesh(new THREE.BoxGeometry(2.45, 0.14, 0.72), teakMaterial, count);
+  const antennas = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.035, 0.045, 1.15, 7), darkMaterial, count);
   const dummy = new THREE.Object3D();
 
   candidates.forEach((p, index) => {
     const yaw = p.rotation || 0;
-    const set = (mesh, y, sx, sy, sz, zOffset = 0) => {
-      dummy.position.set(p.x, y, p.z + zOffset);
+    const scale = Math.min(1.12, Math.max(0.78, (p.scale || 1) * 0.82));
+    const set = (mesh, instanceIndex, y, sx, sy, sz, zOffset = 0, xOffset = 0) => {
+      dummy.position.set(p.x + xOffset * scale, y, p.z + zOffset * scale);
       dummy.rotation.set(0, yaw, 0);
-      dummy.scale.set(sx, sy, sz);
+      dummy.scale.set(sx * scale, sy * scale, sz * scale);
       dummy.updateMatrix();
-      mesh.setMatrixAt(index, dummy.matrix);
+      mesh.setMatrixAt(instanceIndex, dummy.matrix);
     };
-    set(hulls, -1.08, 0.9, 0.34, 1.22);
-    set(decks, -0.73, 1, 1, 1, 0.05);
-    set(cabins, -0.16, 1, 1, 1, -0.25);
-    set(bridges, 0.39, 1, 1, 1, -0.15);
-    set(windows, -0.1, 1, 1, 1, 0.98);
+
+    set(hulls, index, 0.72, 1, 1, 1);
+    set(decks, index, 0.94, 1, 1, 1, 0.00);
+    set(cabins, index, 1.72, 1, 1, 1, -0.32);
+
+    set(flybridges, index, 2.42, 1, 1, 1, -0.28);
+    set(bridgeCanopies, index, 3.12, 1, 1, 1, -0.36);
+    set(swimPlatforms, index, 0.82, 1, 1, 1, -4.55);
+    set(antennas, index, 3.72, 1, 1, 1, -0.36);
+
+    set(sideStripes, index * 2, 0.83, 1, 1, 1, 0.05, -1.40);
+    set(sideStripes, index * 2 + 1, 0.83, 1, 1, 1, 0.05, 1.40);
+    set(sideWindows, index * 2, 1.82, 1, 1, 1, -0.35, -1.14);
+    set(sideWindows, index * 2 + 1, 1.82, 1, 1, 1, -0.35, 1.14);
+    set(frontGlass, index, 2.03, 1, 1, 1, 1.06);
   });
 
-  for (const mesh of [hulls, decks, cabins, bridges, windows]) {
+  const meshes = [
+    hulls, decks, sideStripes, cabins, sideWindows, frontGlass,
+    flybridges, bridgeCanopies, swimPlatforms, antennas
+  ];
+  for (const mesh of meshes) {
     mesh.instanceMatrix.needsUpdate = true;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     scene.add(mesh);
   }
-  hulls.name = 'Marina motor yacht hulls';
-  decks.name = 'Marina yacht teak decks';
+  hulls.name = 'Marina yacht shaped hulls';
+  decks.name = 'Marina yachts teak decks';
   cabins.name = 'Marina yacht cabins';
-  bridges.name = 'Marina yacht flybridges';
-  windows.name = 'Marina yacht windows';
+  sideWindows.name = 'Marina yacht panoramic side windows';
+  flybridges.name = 'Marina yacht flybridges';
+  bridgeCanopies.name = 'Marina yacht hardtops';
   return count;
 }
-
 function getHighwayWidth(type) {
   const widths = {
     motorway: 10, trunk: 8.5, primary: 7.5, secondary: 6.5, tertiary: 5.6,
