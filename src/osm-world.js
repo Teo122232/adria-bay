@@ -1,3 +1,5 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+
 const OVERPASS_ENDPOINTS = [
   'https://ovp.dresel.systems/api/interpreter',
   'https://overpass.private.coffee/api/interpreter',
@@ -304,7 +306,7 @@ async function fetchOsmData(onProgress) {
     const endpoint = OVERPASS_ENDPOINTS[index];
     onProgress('OpenStreetMap-Daten werden abgerufen (' + (index + 1) + '/' + OVERPASS_ENDPOINTS.length + ')');
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 85000);
+    const timeout = setTimeout(() => controller.abort(), index === 0 ? 35000 : 22000);
     try {
       const url = endpoint + '?data=' + encodeURIComponent(query);
       const response = await fetch(url, {
@@ -377,7 +379,7 @@ function makeLandMesh(THREE, scene, ring, heightAt, index) {
   return mesh;
 }
 
-function createRoadMesh(THREE, scene, points, width, material, heightAt, name) {
+function createRoadGeometry(THREE, points, width, heightAt) {
   if (points.length < 2) return null;
   const vertices = [];
   const indices = [];
@@ -404,13 +406,7 @@ function createRoadMesh(THREE, scene, points, width, material, heightAt, name) {
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = name;
-  mesh.receiveShadow = true;
-  mesh.castShadow = false;
-  mesh.frustumCulled = true;
-  scene.add(mesh);
-  return mesh;
+  return geometry;
 }
 
 function polygonFromWay(element, bounds) {
@@ -648,6 +644,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     pier: new THREE.MeshStandardMaterial({ color: 0x806344, roughness: 0.92, side: THREE.DoubleSide })
   };
   const roads = [];
+  const roadGeometryBatches = { major: [], local: [], path: [], pier: [] };
   let roadCount = 0;
   let pierCount = 0;
   for (const el of elements) {
@@ -659,8 +656,9 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
         const type = el.tags.highway;
         const major = ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'].includes(type);
         const path = ['footway', 'path', 'steps', 'pedestrian', 'cycleway'].includes(type);
-        const material = major ? roadMaterials.major : (path ? roadMaterials.path : roadMaterials.local);
-        createRoadMesh(THREE, scene, points, getHighwayWidth(type), material, terrainHeight, 'OSM ' + type + ': ' + (el.tags.name || el.id));
+        const batch = major ? 'major' : (path ? 'path' : 'local');
+        const geometry = createRoadGeometry(THREE, points, getHighwayWidth(type), terrainHeight);
+        if (geometry) roadGeometryBatches[batch].push(geometry);
         roads.push({ points, type, name: el.tags.name || '' });
         roadCount++;
       }
@@ -669,10 +667,24 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
       const clipped = wayPoints(el, bounds, true);
       for (const points of clipped) {
         if (points.length < 2) continue;
-        createRoadMesh(THREE, scene, points, 4.2, roadMaterials.pier, terrainHeight, 'OpenStreetMap marina pier');
+        const geometry = createRoadGeometry(THREE, points, 4.2, () => 0.05);
+        if (geometry) roadGeometryBatches.pier.push(geometry);
         pierCount++;
       }
     }
+  }
+
+  for (const batchName of Object.keys(roadGeometryBatches)) {
+    const geometries = roadGeometryBatches[batchName];
+    if (!geometries.length) continue;
+    const merged = mergeGeometries(geometries, false);
+    if (!merged) continue;
+    const mesh = new THREE.Mesh(merged, roadMaterials[batchName]);
+    mesh.name = 'OpenStreetMap roads — ' + batchName;
+    mesh.receiveShadow = true;
+    mesh.castShadow = false;
+    scene.add(mesh);
+    geometries.forEach(geometry => geometry.dispose());
   }
 
   onProgress('Gebäudegrundrisse werden zu 3D-Häusern');
@@ -696,6 +708,7 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     .sort((a, b) => b.area - a.area)
     .slice(0, 3200);
 
+  const buildingBatches = Array.from({ length: wallMaterials.length * roofMaterials.length }, () => []);
   let buildingCount = 0;
   for (const item of buildingElements) {
     const tags = item.el.tags || {};
@@ -722,15 +735,26 @@ export async function loadOsmWorld({ THREE, scene, materials, onProgress = () =>
     });
     geometry.rotateX(-Math.PI / 2);
     const centroid = ring.reduce((acc, p) => ({ x: acc.x + p.x / ring.length, z: acc.z + p.z / ring.length }), { x: 0, z: 0 });
-    const wall = wallMaterials[(item.el.id || buildingCount) % wallMaterials.length];
-    const roof = roofMaterials[(item.el.id || buildingCount) % roofMaterials.length];
-    const mesh = new THREE.Mesh(geometry, [wall, roof]);
-    mesh.position.y = terrainHeight(centroid.x, centroid.z);
-    mesh.name = 'OSM building ' + (tags.name || item.el.id || buildingCount);
+    const wallIndex = (item.el.id || buildingCount) % wallMaterials.length;
+    const roofIndex = (item.el.id || buildingCount) % roofMaterials.length;
+    geometry.translate(centroid.x, terrainHeight(centroid.x, centroid.z), centroid.z);
+    buildingBatches[wallIndex * roofMaterials.length + roofIndex].push(geometry);
+    buildingCount++;
+  }
+
+  for (let i = 0; i < buildingBatches.length; i++) {
+    const geometries = buildingBatches[i];
+    if (!geometries.length) continue;
+    const merged = mergeGeometries(geometries, true);
+    if (!merged) continue;
+    const wallIndex = Math.floor(i / roofMaterials.length);
+    const roofIndex = i % roofMaterials.length;
+    const mesh = new THREE.Mesh(merged, [wallMaterials[wallIndex], roofMaterials[roofIndex]]);
+    mesh.name = 'OpenStreetMap building batch ' + i;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     scene.add(mesh);
-    buildingCount++;
+    geometries.forEach(geometry => geometry.dispose());
   }
 
   onProgress('Wälder und Olivenhaine werden bepflanzt');
