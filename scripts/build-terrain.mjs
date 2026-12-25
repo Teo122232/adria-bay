@@ -129,17 +129,24 @@ await fs.mkdir('assets', { recursive: true });
 const coordinates = makeCoordinates();
 let elevation;
 let source = 'Copernicus DEM 2021 GLO-90 via Open-Meteo Elevation API';
+const previous = process.env.REFRESH_TERRAIN === '1' ? null : await fetchPreviousGrid();
 
-try {
-  elevation = await fetchAllElevations(coordinates);
-  console.log('Fetched ' + elevation.length + ' Copernicus GLO-90 elevation samples.');
-} catch (error) {
-  console.error('Fresh terrain fetch failed: ' + error.message);
-  const previous = await fetchPreviousGrid();
-  if (!previous) throw new Error('No current elevation data and no previously deployed terrain grid is available.');
+if (previous) {
   elevation = previous.elevation;
   source = previous.source || source;
-  console.warn('Reusing the last deployed elevation grid.');
+  console.log('Reusing the last deployed Copernicus GLO-90 terrain grid.');
+} else {
+  try {
+    elevation = await fetchAllElevations(coordinates);
+    console.log('Fetched ' + elevation.length + ' Copernicus GLO-90 elevation samples.');
+  } catch (error) {
+    console.error('Fresh terrain fetch failed: ' + error.message);
+    const fallback = await fetchPreviousGrid();
+    if (!fallback) throw new Error('No current elevation data and no previously deployed terrain grid is available.');
+    elevation = fallback.elevation;
+    source = fallback.source || source;
+    console.warn('Reusing the last deployed elevation grid.');
+  }
 }
 
 const output = {
