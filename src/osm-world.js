@@ -546,45 +546,118 @@ function addLabel(THREE, scene, text, x, z, y, size = 1) {
 
 function makeTreeInstances(THREE, scene, treePoints, heightAt, kind = 'pine') {
   if (!treePoints.length) return 0;
-  const trunkGeometry = new THREE.CylinderGeometry(0.18, 0.3, 2.8, 6);
-  const crownGeometry = kind === 'olive'
-    ? new THREE.SphereGeometry(1.75, 9, 7)
-    : new THREE.ConeGeometry(2.0, 5.3, 7);
-  const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x725236, roughness: 1 });
-  const crownMaterial = new THREE.MeshStandardMaterial({
-    color: kind === 'olive' ? 0x637b43 : 0x315b40,
+  const count = treePoints.length;
+  const trunkHeight = kind === 'olive' ? 3.0 : 3.7;
+  const trunkGeometry = new THREE.CylinderGeometry(
+    kind === 'olive' ? 0.20 : 0.16,
+    kind === 'olive' ? 0.38 : 0.30,
+    trunkHeight,
+    7
+  );
+  const trunkMaterial = new THREE.MeshStandardMaterial({
+    color: kind === 'olive' ? 0x756047 : 0x725236,
     roughness: 1
   });
-  const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, treePoints.length);
-  const crowns = new THREE.InstancedMesh(crownGeometry, crownMaterial, treePoints.length);
+  const trunks = new THREE.InstancedMesh(trunkGeometry, trunkMaterial, count);
   const dummy = new THREE.Object3D();
-  for (let i = 0; i < treePoints.length; i++) {
+
+  for (let i = 0; i < count; i++) {
     const p = treePoints[i];
     const y = heightAt(p.x, p.z);
     const s = p.scale || 1;
-    dummy.position.set(p.x, y + 1.4 * s, p.z);
-    dummy.rotation.y = p.rotation || 0;
+    dummy.position.set(p.x, y + trunkHeight * 0.5 * s, p.z);
+    dummy.rotation.set(0, p.rotation || 0, kind === 'olive' ? -0.035 : 0.02);
     dummy.scale.setScalar(s);
     dummy.updateMatrix();
     trunks.setMatrixAt(i, dummy.matrix);
-    dummy.position.set(p.x, y + (kind === 'olive' ? 3.2 : 4.15) * s, p.z);
-    if (kind === 'olive') dummy.scale.set(1.28 * s, 0.9 * s, 1.28 * s);
-    else dummy.scale.setScalar(s);
-    dummy.updateMatrix();
-    crowns.setMatrixAt(i, dummy.matrix);
   }
   trunks.instanceMatrix.needsUpdate = true;
-  crowns.instanceMatrix.needsUpdate = true;
   trunks.castShadow = true;
-  crowns.castShadow = true;
   trunks.receiveShadow = true;
-  crowns.receiveShadow = true;
-  trunks.name = 'OpenStreetMap woodland trunks';
-  crowns.name = kind === 'olive' ? 'Dalmatian olive trees' : 'Mediterranean pines';
-  scene.add(trunks, crowns);
-  return treePoints.length;
-}
+  trunks.name = kind === 'olive' ? 'Dalmatian olive tree trunks' : 'Mediterranean pine trunks';
+  scene.add(trunks);
 
+  const foliageGeometry = new THREE.IcosahedronGeometry(1, 1);
+  if (kind === 'pine') {
+    // Broad, layered umbrella crowns typical of Mediterranean stone pines.
+    const layers = [
+      { x: 2.45, y: 0.72, z: 1.95, height: 3.75, color: 0x294a37, offset: -0.12 },
+      { x: 2.12, y: 0.68, z: 1.72, height: 4.35, color: 0x315a40, offset: 0.10 },
+      { x: 1.62, y: 0.60, z: 1.38, height: 4.88, color: 0x3b6447, offset: -0.04 }
+    ];
+    layers.forEach((layer, layerIndex) => {
+      const geometry = foliageGeometry.clone();
+      geometry.applyMatrix4(new THREE.Matrix4().makeScale(layer.x, layer.y, layer.z));
+      geometry.computeVertexNormals();
+      const material = new THREE.MeshStandardMaterial({
+        color: layer.color,
+        roughness: 0.96,
+        flatShading: true
+      });
+      const crowns = new THREE.InstancedMesh(geometry, material, count);
+      for (let i = 0; i < count; i++) {
+        const p = treePoints[i];
+        const s = p.scale || 1;
+        dummy.position.set(
+          p.x + Math.cos(p.rotation || 0) * layer.offset,
+          heightAt(p.x, p.z) + layer.height * s,
+          p.z + Math.sin(p.rotation || 0) * layer.offset
+        );
+        dummy.rotation.set(0.05 * (layerIndex - 1), p.rotation || 0, 0.02 * (layerIndex - 1));
+        dummy.scale.setScalar(s);
+        dummy.updateMatrix();
+        crowns.setMatrixAt(i, dummy.matrix);
+      }
+      crowns.instanceMatrix.needsUpdate = true;
+      crowns.castShadow = true;
+      crowns.receiveShadow = true;
+      crowns.name = 'Mediterranean stone pine canopy layer ' + (layerIndex + 1);
+      scene.add(crowns);
+    });
+  } else {
+    // Silver-green olive foliage is built from several irregular leaf masses, not one sphere.
+    const oliveClusters = [
+      [-1.0, 3.55, -0.16, 1.18, 0.78, 0.98],
+      [0.95, 3.62, 0.08, 1.20, 0.82, 1.02],
+      [0.02, 4.05, 0.18, 1.28, 0.84, 1.12],
+      [-0.38, 4.55, -0.30, 0.92, 0.70, 0.85],
+      [0.58, 4.48, 0.32, 0.94, 0.72, 0.86]
+    ];
+    const oliveMaterials = [
+      new THREE.MeshStandardMaterial({ color: 0x687b4a, roughness: 1, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0x788654, roughness: 1, flatShading: true }),
+      new THREE.MeshStandardMaterial({ color: 0x586f43, roughness: 1, flatShading: true })
+    ];
+    const oliveGeometry = foliageGeometry.clone();
+    oliveGeometry.applyMatrix4(new THREE.Matrix4().makeScale(1.0, 0.72, 0.88));
+    oliveGeometry.computeVertexNormals();
+    const foliage = new THREE.InstancedMesh(oliveGeometry, oliveMaterials[0], count * oliveClusters.length);
+    let index = 0;
+    for (const cluster of oliveClusters) {
+      for (const p of treePoints) {
+        const s = p.scale || 1;
+        const angle = p.rotation || 0;
+        const ox = cluster[0] * Math.cos(angle) - cluster[2] * Math.sin(angle);
+        const oz = cluster[0] * Math.sin(angle) + cluster[2] * Math.cos(angle);
+        dummy.position.set(
+          p.x + ox * s,
+          heightAt(p.x, p.z) + cluster[1] * s,
+          p.z + oz * s
+        );
+        dummy.rotation.set(0.08, angle, -0.05);
+        dummy.scale.set(cluster[3] * s, cluster[4] * s, cluster[5] * s);
+        dummy.updateMatrix();
+        foliage.setMatrixAt(index++, dummy.matrix);
+      }
+    }
+    foliage.instanceMatrix.needsUpdate = true;
+    foliage.castShadow = true;
+    foliage.receiveShadow = true;
+    foliage.name = 'Mediterranean olive tree silver-green canopy';
+    scene.add(foliage);
+  }
+  return count;
+}
 function sampleVegetation(polygons, spacing, cap, seedBase) {
   const result = [];
   let seed = seedBase >>> 0;
